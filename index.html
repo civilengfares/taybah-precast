@@ -442,7 +442,7 @@ function adminUI(){$('#uplbtn').hidden=!SESSION;$('#signin').textContent=SESSION
 async function sb(path,opt={}){const t=opt.auth?await token():null;if(opt.auth&&!t)throw new Error('not signed in');const h={apikey:SB_KEY,Authorization:'Bearer '+(t||SB_KEY),'Content-Type':'application/json'};if(opt.prefer)h.Prefer=opt.prefer;
  const r=await fetch(SB_URL+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body});if(!r.ok)throw new Error(await r.text());return(r.headers.get('content-type')||'').includes('json')?r.json():null}
 $('#signin').onclick=()=>{if(SESSION){signOut();toast('Signed out');return}$('#lerr').textContent='';$('#logindlg').showModal()};
-$('#loginform').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();const u=$('#lu').value.trim(),p=$('#lp').value;
+$('#loginform').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;
  try{await authReq('password',{email:u.includes('@')?u:u+'@jihan-cafe.local',password:p});$('#lp').value='';$('#logindlg').close();toast('Signed in — you can upload the daily report now')}catch(x){$('#lerr').textContent='Wrong username or password'}});
 // ---------- Excel parser (same rules used to build the baseline)
 function dstr(v){if(v==null||v==='')return null;if(v instanceof Date)return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
