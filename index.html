@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taybah SS — Precast Tracker</title>
+<meta property="og:title" content="Taybah SS — Precast Tracker">
+<meta property="og:description" content="Taybah 115/13.8 kV Substation — precast progress: drawings, 3D model and daily report.">
+<meta property="og:image" content="https://civilengfares.github.io/taybah-precast/thumb.png">
+<meta property="og:type" content="website">
+<meta name="description" content="Taybah 115/13.8 kV Substation — precast progress: drawings, 3D model and daily report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: site-office tracker, calm and exact, like a marked-up drawing pinned on the yard wall
+   IDEA: the KPC GA sheets themselves, highlighted element-by-element in status colours
+   PICTURE: the drawing sheet (and 3D model) fills the screen, coloured by status
+   COLOUR and TYPE: concrete grey ground, ink black; status red/amber/blue/green; IBM Plex Sans Arabic
+   LAYOUT: top bar with KPIs, left rail of sheets, big canvas, detail drawer */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9e8e4,#15171a);--panel:light-dark(#fbfbf9,#1f2226);--ink:light-dark(#16181b,#ecebe7);--mute:light-dark(#62656b,#9a9ea5);--line:light-dark(#d3d2cc,#33373d);
+--nc:#d9412b;--ca:#e9a100;--dl:#2f6fd6;--in:#1e9e58;--na:#9a9ea5;--acc:light-dark(#16181b,#ecebe7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+.code{font-family:"IBM Plex Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;font-size:13px}
+header{padding:14px max(2vw,12px) 10px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:end;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
+.sub{color:var(--mute);font-size:13px}
+.kpis{display:flex;gap:18px;flex-wrap:wrap;margin-inline-start:auto}
+.kpi b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--mute)}
+.kpi i{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:4px;width:110px;overflow:hidden}
+.kpi i em{display:block;height:100%}
+nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px max(2vw,12px);border-bottom:1px solid var(--line);background:var(--panel)}
+button,.btn,select,input{font:inherit;color:inherit}
+.tab,.mode,.btn{border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--acc);color:var(--panel);border-color:var(--acc)}
+.mode[aria-pressed=true]{background:light-dark(#fff,#2a2e33);border-color:var(--ink);font-weight:600}
+button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible{outline:2px solid var(--dl);outline-offset:2px}
+.sep{width:1px;height:28px;background:var(--line);margin:0 6px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-inline-start:auto}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-inline-end:5px;vertical-align:-1px}
+main{flex:1;display:flex;min-height:0;position:relative}
+.view{display:none;flex:1;min-height:0}.view.on{display:flex}
+#sheets{width:250px;overflow:auto;border-inline-end:1px solid var(--line);background:var(--panel);padding:8px}
+.sh{display:block;width:100%;text-align:start;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer}
+.sh[aria-current=true]{background:light-dark(#ecebe6,#2a2e33)}
+.sh small{display:block;color:var(--mute);font-size:12px}
+.bar{display:flex;height:5px;border-radius:3px;overflow:hidden;background:var(--line);margin-top:5px}
+.bar em{display:block;height:100%}
+#stage{flex:1;position:relative;overflow:hidden;background:light-dark(#fff,#0f1113);touch-action:none;cursor:grab}
+#stage.drag{cursor:grabbing}
+#paper{position:absolute;left:0;top:0;transform-origin:0 0}
+#paper img{display:block;user-select:none;-webkit-user-drag:none}
+:root[data-theme=dark] #paper img,:root:not([data-theme=light]) #paper img{filter:var(--inv)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--inv:invert(.9) hue-rotate(180deg)}}
+:root[data-theme=dark]{--inv:invert(.9) hue-rotate(180deg)}
+#paper svg{position:absolute;inset:0}
+#paper rect{cursor:pointer;stroke-width:3}
+#paper rect.sel{stroke:#000;stroke-width:8;fill-opacity:.85}
+.zoom{position:absolute;bottom:12px;right:12px;display:flex;gap:6px;z-index:2}
+.zoom button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:20px;cursor:pointer}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--panel);padding:4px 8px;border-radius:6px;font-size:12px;display:none;z-index:9;direction:ltr}
+aside#det{width:320px;border-inline-start:1px solid var(--line);background:var(--panel);overflow:auto;padding:16px;display:none}
+aside#det.on{display:block}
+#det h3{margin:0 0 4px;font-size:17px}
+#det dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0;font-size:14px}
+#det dt{color:var(--mute)}#det dd{margin:0}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;color:#fff;font-size:13px;font-weight:600}
+.x{float:left;border:0;background:none;font-size:22px;cursor:pointer;width:44px;height:44px;margin:-10px}
+#m3{flex:1;position:relative;background:light-dark(#f4f3ef,#0f1113)}
+#m3 canvas{display:block;width:100%;height:100%}
+.m3ctl{position:absolute;top:10px;inset-inline-start:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;display:grid;gap:6px;max-width:240px;z-index:2}
+.m3ctl label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.m3ctl input[type=checkbox]{width:18px;height:18px}
+.m3note{position:absolute;bottom:10px;inset-inline-start:10px;font-size:12px;color:var(--mute);max-width:420px}
+.sw-sw{display:inline-block;width:12px;height:12px;border-radius:2px;background:repeating-linear-gradient(45deg,#7a2a1e 0 3px,#d9412b 3px 6px)}
+.walkpad{position:absolute;bottom:14px;inset-inline-end:14px;display:grid;gap:6px;z-index:3}
+.walkpad[hidden]{display:none}
+.wp-row{display:flex;gap:6px;justify-content:center}
+.walkpad button{width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:20px;cursor:pointer;touch-action:none}
+.m3ctl select{font-size:14px;padding:4px;border-radius:6px;border:1px solid var(--line);background:var(--panel);flex:1}
+#daily{flex:1;overflow:auto;padding:16px max(2vw,12px);display:block}
+.dhead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dhead h2{margin:0;font-size:22px}
+.dpick{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dpick input{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:42px}
+.dkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:14px}
+.dkpi .card b{font-size:30px;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+.dkpi .card span{color:var(--mute);font-size:13px}
+.dcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.dcols h4{display:flex;justify-content:space-between;align-items:center}
+.dcols h4 i{font-style:normal;color:#fff;border-radius:99px;padding:1px 10px;font-size:13px}
+.dgrp{margin:8px 0 10px}.dgrp small{color:var(--mute);display:block;margin-bottom:4px}
+.dcal{display:flex;gap:6px;padding-bottom:6px}
+.dcal button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;cursor:pointer;text-align:center;min-width:86px}
+.dcal button[aria-current=true]{border-color:var(--ink);font-weight:700}
+.dcal b{display:block;font-size:13px;direction:ltr}.dcal span{font-size:12px;color:var(--mute)}
+.dsub{font-size:15px;margin:18px 0 8px}
+.newbox{border:2px solid var(--dl);border-radius:12px;padding:12px 16px;margin-bottom:14px;background:light-dark(#eef4ff,#17202e)}
+.newbox h4{margin:0 0 6px}
+#list{flex:1;overflow:auto;padding:14px max(2vw,12px);display:block}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters input,.filters select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px;background:var(--panel);font-size:16px}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);font-weight:600;color:var(--mute);font-size:13px}
+tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h4{margin:0 0 10px;font-size:15px}
+.row{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;font-size:13px;margin:5px 0}
+.row .n{text-align:right;font-variant-numeric:tabular-nums;direction:ltr}
+.stk{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line)}
+.stk em{display:block;height:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer;background:none}
+#upl{display:none}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;z-index:10;display:none;max-width:90vw}
+@media(max-width:820px){#srcname{display:none}#sheets{position:absolute;z-index:3;inset-block:0;inset-inline-start:0;width:230px;transform:translateX(-105%);transition:transform .2s}
+ #sheets.open{transform:none}#shbtn{display:inline-block!important}
+ aside#det{position:absolute;inset-inline-end:0;inset-block:0;z-index:4;width:min(320px,92vw);box-shadow:0 0 30px #0004}
+ .kpis{margin-inline-start:0}.legend{margin-inline-start:0;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Taybah 115/13.8 kV Substation — Precast Tracker</h1>
+    <div class="sub">KPC-653 · Drawings EA-1119524 IFC (29-09-2026 · TR-0083) · <span id="rdate">…</span> · <span id="srcname"></span></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</header>
+<nav>
+  <button class="tab" role="tab" data-v="drawings" aria-selected="true">Drawings</button>
+  <button class="tab" role="tab" data-v="model" aria-selected="false">3D Model</button>
+  <button class="tab" role="tab" data-v="list" aria-selected="false">Register & Summary</button>
+  <button class="tab" role="tab" data-v="daily" aria-selected="false">Daily Report</button>
+  <span class="sep"></span>
+  <button class="mode" data-m="prod" aria-pressed="true">Production</button>
+  <button class="mode" data-m="inst" aria-pressed="false">Installation</button>
+  <button class="mode" data-m="all" aria-pressed="false">All Stages</button>
+  <button class="mode" data-m="day" aria-pressed="false" title="Colour only what was done on the selected day">Day Activity</button>
+  <span class="sep"></span>
+  <label class="btn" id="uplbtn" hidden title="Upload the latest Daily Report">⬆ Upload Daily Report (Excel)<input type="file" id="upl" accept=".xlsx,.xlsm,.xls"></label>
+  <button class="btn" id="signin" type="button" title="Admin sign-in (upload reports)">🔒 Admin</button>
+  <div class="legend" id="legend"></div>
+</nav>
+<main>
+  <section class="view on" id="v-drawings">
+    <div id="sheets"></div>
+    <div id="stage"><button id="shbtn" class="btn" style="display:none;position:absolute;top:10px;inset-inline-start:10px;z-index:2;background:var(--panel)">☰ Sheets</button>
+      <div id="paper"><img id="img" alt="Sheet"><svg id="ov"></svg></div>
+      <div class="loading" id="ld">Loading sheet…</div>
+      <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zf" aria-label="Fit to screen">⤢</button></div>
+    </div>
+  </section>
+  <section class="view" id="v-model">
+    <div id="m3">
+      <div class="m3ctl" id="m3ctl">
+        <b>Show</b>
+        <label><input type="checkbox" data-t="col" checked> Columns</label>
+        <label><input type="checkbox" data-t="sw" checked> Shear walls (SW) <i class="sw-sw"></i></label>
+        <label><input type="checkbox" data-t="wall" checked> External walls <small class="code" style="color:var(--mute)">W26Mi·P15C</small></label>
+        <label><input type="checkbox" data-t="iwall" checked> Internal walls <small class="code" style="color:var(--mute)">W15Gs</small></label>
+        <label><input type="checkbox" data-t="beam" checked> Beams</label>
+        <label><input type="checkbox" data-t="hcs" checked> HCS slabs</label>
+        <label><input type="checkbox" data-t="dt" checked> Double Tee</label>
+        <label><input type="checkbox" data-t="stair" checked> Stairs</label>
+        <label><input type="checkbox" id="ghost"> Hide not-done</label>
+        <label>Floor <select id="flr"><option value="all">Whole building</option><option value="0">Ground (L1–L2)</option><option value="1">First (L3–L4)</option><option value="2">Roof (L5)</option></select></label>
+        <label>Cut height <input type="range" id="cut" min="1" max="16" value="16" step="0.5" style="flex:1"></label>
+        <button class="btn" id="walk" type="button">🚶 Walk inside the floor</button>
+      </div>
+      <div class="walkpad" id="walkpad" hidden>
+        <div class="wp-row"><button data-mv="tl" aria-label="Turn left">⟲</button><button data-mv="f" aria-label="Forward">▲</button><button data-mv="tr" aria-label="Turn right">⟳</button></div>
+        <div class="wp-row"><button data-mv="l" aria-label="Left">◀</button><button data-mv="b" aria-label="Back">▼</button><button data-mv="r" aria-label="Right">▶</button></div>
+        <div class="wp-row"><button data-mv="u" aria-label="Up">⤒</button><button id="exitwalk" aria-label="Exit" style="width:auto;padding:0 12px">Exit</button><button data-mv="d" aria-label="Down">⤓</button></div>
+      </div>
+      <div class="loading" id="ld3">Loading model…</div>
+      <div class="m3note" id="m3note">Approximate model generated from code positions on the drawings and schedule dimensions — for visual tracking only. Drag to rotate, wheel to zoom, right-click to pan. Shear walls use a darker shade of the status colour.</div>
+    </div>
+  </section>
+  <section class="view" id="v-list">
+    <div id="list">
+      <div class="grid2" id="sumcards"></div>
+      <div class="filters">
+        <input id="q" placeholder="Search code… e.g. W26Mi-14" style="flex:1;min-width:180px">
+        <select id="ft"><option value="">All types</option></select>
+        <select id="fs"><option value="">All statuses</option><option value="nc">Not cast</option><option value="ca">Cast at factory</option><option value="dl">Delivered to site</option><option value="in">Installed</option></select>
+        <select id="fd"><option value="">On/off drawings</option><option value="1">On GA drawings</option><option value="0">Not on GA drawings</option></select>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Code</th><th>Type</th><th>Status</th><th>Drawing approval</th><th>Cast date</th><th>Delivery</th><th>Installation</th><th>Remarks</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <p class="sub" id="cnt"></p>
+    </div>
+  </section>
+  <section class="view" id="v-daily">
+    <div id="daily">
+      <div class="dhead">
+        <h2>Daily Report</h2>
+        <div class="dpick"><button class="btn" id="dprev" aria-label="Previous day">←</button><input type="date" id="dday"><button class="btn" id="dnext" aria-label="Next day">→</button>
+        <button class="btn" id="dcopy">Copy report</button><button class="btn" id="dshow">Show on drawings</button></div>
+      </div>
+      <div id="dnew"></div>
+      <div class="dkpi" id="dkpi"></div>
+      <div class="dcols" id="dcols"></div>
+      <h3 class="dsub">Days with activity</h3>
+      <div class="dcal scroll" id="dcal"></div>
+      <h3 class="dsub">Upload log</h3>
+      <div id="dlog" class="sub"></div>
+    </div>
+  </section>
+  <aside id="det"></aside>
+</main>
+<dialog id="logindlg"><form method="dialog" id="loginform">
+  <h3 style="margin:0 0 4px">Admin sign-in</h3><p class="sub" style="margin:0 0 10px">Only the admin can upload daily reports.</p>
+  <label style="display:block;margin-bottom:8px">Username<br><input id="lu" autocomplete="username" required style="width:100%;font-size:16px;padding:8px"></label>
+  <label style="display:block;margin-bottom:10px">Password<br><input id="lp" type="password" autocomplete="current-password" required style="width:100%;font-size:16px;padding:8px"></label>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn" id="loginok" value="ok">Sign in</button></div>
+  <div id="lerr" role="alert" style="color:#b3261e;font-size:13px;min-height:16px;margin-top:6px"></div></form></dialog>
+<div id="tip"></div><div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" defer></script>
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TN={col:'Column',sw:'Shear wall',wall:'Wall panel',beam:'Beam',hcs:'HCS',dt:'Double Tee',stair:'Stair',fw:'Firewall',bw:'Boundary wall',other:'Other'};
+const SC={nc:'Not cast',ca:'Cast (at factory)',dl:'Delivered to site',in:'Installed',x:'Not in report'};
+const CV={nc:'var(--nc)',ca:'var(--ca)',dl:'var(--dl)',in:'var(--in)',x:'var(--na)'};
+const HEX={nc:'#d9412b',ca:'#e9a100',dl:'#2f6fd6',in:'#1e9e58',x:'#b9bcc1',none:'#d8d7d2'};CV.none='#d8d7d2';
+let DAY=null;const isD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
+let G=null,D=null,mode='prod',cur=null,sel=null,db=null;
+const norm=k=>String(k).toUpperCase().replace(/[^A-Z0-9]/g,'').replace('W15GS','W15S').replace('W10GS','W10S').replace('W10S','W15S');
+const stOf=k=>{const s=D.st[k];if(!s)return 'x';if(s.inst)return 'in';if(s.dl)return 'dl';if(s.cast)return 'ca';return 'nc'};
+// colour per mode
+function col(k){if(mode==='day'){const s=D.st[k];if(!s)return 'none';if(s.inst===DAY)return 'in';if(s.dl===DAY)return 'dl';if(s.cast===DAY)return 'ca';return 'none'}
+ const s=stOf(k);if(s==='x')return 'x';
+ if(mode==='prod')return s==='nc'?'nc':'in';
+ if(mode==='inst')return s==='in'?'in':s==='dl'?'dl':'nc';return s}
+function legend(){const L=mode==='day'?[['ca','Cast on '+(DAY||'')],['dl','Delivered on '+(DAY||'')],['in','Installed on '+(DAY||'')],['none','No activity that day']]:mode==='prod'?[['in','Cast'],['nc','Remaining (not cast)'],['x','Not in report']]:mode==='inst'?[['in','Installed'],['dl','On site — not installed'],['nc','Not delivered'],['x','Not in report']]:[['nc','Not cast'],['ca','Cast at factory'],['dl','Delivered to site'],['in','Installed'],['x','Not in report']];
+ $('#legend').innerHTML=L.map(([c,t])=>`<span style="--c:${CV[c]}">${t}</span>`).join('')}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4500)}
+// ---------- KPIs
+function kpis(){let T=D.summ.find(r=>/TOTAL/i.test(r.n));if(!T||!T.tot){const v=Object.values(D.st);T={tot:v.length,cast:v.filter(x=>isD(x.cast)).length,dl:v.filter(x=>isD(x.dl)).length,inst:v.filter(x=>isD(x.inst)).length}}
+ const k=(lab,v,t,c)=>`<div class="kpi"><b>${v} <small style="font-size:13px;color:var(--mute)">/ ${t}</small></b><span>${lab} · ${t?Math.round(v/t*100):0}%</span><i><em style="width:${t?v/t*100:0}%;background:${c}"></em></i></div>`;
+ $('#kpis').innerHTML=k('Cast',T.cast,T.tot,'var(--ca)')+k('Delivered',T.dl,T.tot,'var(--dl)')+k('Installed',T.inst,T.tot,'var(--in)');
+ $('#rdate').innerHTML='Report of <bdi dir="ltr">'+esc(D.date)+'</bdi>';$('#srcname').textContent=D.src||''}
+// ---------- sheets
+function sheetStats(p){let t=0,d=0;for(const[k,e]of Object.entries(G.els))if(e.m.some(m=>m.p===p)){t++;const c=col(k);if(mode==='day'?c!=='none':c==='in')d++}return[t,d]}
+function sheetList(){$('#sheets').innerHTML=G.sheets.map(s=>{const[t,d]=sheetStats(s.p);return `<button class="sh" data-p="${s.p}" aria-current="${cur&&cur.p===s.p}">${esc(s.name)}<small>${d} / ${t} ${mode==='prod'?'cast':mode==='day'?'with activity that day':'installed'}</small><span class="bar"><em style="width:${t?d/t*100:0}%;background:var(--in)"></em></span></button>`}).join('')}
+let Z={s:1,x:0,y:0};
+function apply(){$('#paper').style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`}
+function fit(){if(!cur)return;const st=$('#stage');const s=Math.min(st.clientWidth/cur.w,st.clientHeight/cur.h);Z={s,x:(st.clientWidth-cur.w*s)/2,y:(st.clientHeight-cur.h*s)/2};apply()}
+function openSheet(p,focusKey){cur=G.sheets.find(s=>s.p===p);if(!cur)return;$('#ld').style.display='grid';const img=$('#img');img.onload=()=>{$('#ld').style.display='none';if(!focusKey)fit();else focusOn(focusKey)};img.src='img/s'+p+'.png';img.width=cur.w;img.height=cur.h;
+ const ov=$('#ov');ov.setAttribute('viewBox',`0 0 ${cur.w} ${cur.h}`);ov.setAttribute('width',cur.w);ov.setAttribute('height',cur.h);drawOv();sheetList();$('#sheets').classList.remove('open')}
+function drawOv(){if(!cur)return;let h='';for(const[k,e]of Object.entries(G.els))for(const m of e.m){if(m.p!==cur.p)continue;const b=m.bx||[m.lb[0]-8,m.lb[1]-8,m.lb[2]+8,m.lb[3]+8];const c=col(k);
+ const fc=e.t==='sw'?'#'+shade(HEX[c],.6).toString(16).padStart(6,'0'):HEX[c];h+=`<rect data-k="${esc(k)}" x="${b[0]}" y="${b[1]}" width="${b[2]-b[0]}" height="${b[3]-b[1]}" rx="6" fill="${fc}" fill-opacity="${c==='none'?.12:(m.bx?.35:.5)}" stroke="${HEX[c]}" ${k===sel?'class="sel"':''}/>`}
+ $('#ov').innerHTML=h}
+function focusOn(k){const e=G.els[k];const m=e&&e.m.find(m=>m.p===cur.p);if(!m){fit();return}const b=m.bx||m.lb;const st=$('#stage');const s=Math.max(.6,Math.min(1.3,Z.s*2));Z={s,x:st.clientWidth/2-(b[0]+b[2])/2*s,y:st.clientHeight/2-(b[1]+b[3])/2*s};apply()}
+// pan/zoom
+{const st=$('#stage');const pts=new Map();let last=null,moved=0;
+ st.addEventListener('wheel',e=>{e.preventDefault();const r=st.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,e.deltaY<0?1.2:1/1.2)},{passive:false});
+ st.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;st.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;st.classList.add('drag')});
+ st.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)){hover(e);return}const p=pts.get(e.pointerId);
+  if(pts.size===1){Z.x+=e.clientX-p[0];Z.y+=e.clientY-p[1];moved+=Math.abs(e.clientX-p[0])+Math.abs(e.clientY-p[1]);apply()}
+  else{const o=[...pts.entries()].find(([i])=>i!==e.pointerId)[1];const d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(e.clientX-o[0],e.clientY-o[1]);const r=st.getBoundingClientRect();if(d0>0)zoomAt((e.clientX+o[0])/2-r.left,(e.clientY+o[1])/2-r.top,d1/d0);moved+=99}
+  pts.set(e.pointerId,[e.clientX,e.clientY])});
+ const up=e=>{const was=pts.has(e.pointerId);pts.delete(e.pointerId);st.classList.remove('drag');if(was&&moved<6){const el=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.dataset&&x.dataset.k);if(el)select(el.dataset.k)}};
+ st.addEventListener('pointerup',up);st.addEventListener('pointercancel',e=>{pts.delete(e.pointerId)});
+ function zoomAt(x,y,f){const s=Math.max(.05,Math.min(4,Z.s*f));f=s/Z.s;Z.x=x-(x-Z.x)*f;Z.y=y-(y-Z.y)*f;Z.s=s;apply()}
+ $('#zi').onclick=()=>zoomAt(st.clientWidth/2,st.clientHeight/2,1.4);$('#zo').onclick=()=>zoomAt(st.clientWidth/2,st.clientHeight/2,1/1.4);$('#zf').onclick=fit;
+ $('#shbtn').onclick=()=>$('#sheets').classList.toggle('open');
+ $('#sheets').addEventListener('click',e=>{const b=e.target.closest('.sh');if(b)openSheet(+b.dataset.p)});
+ function hover(e){const t=e.target.dataset&&e.target.dataset.k;const tip=$('#tip');if(t){const g=G.els[t];tip.textContent=(g?g.c:t)+' — '+SC[stOf(t)];tip.style.display='block';tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY+12+'px'}else tip.style.display='none'}
+ window.addEventListener('resize',()=>{if($('#v-drawings').classList.contains('on'))fit()})}
+// ---------- details
+function select(k){sel=k;const e=G.els[k]||{c:(D.st[k]||{}).code||k,t:'other',m:[],s:[]};const s=D.st[k]||{};const st=stOf(k);
+ const sh=e.m.map(m=>G.sheets.find(x=>x.p===m.p)).filter(Boolean);
+ $('#det').innerHTML=`<button class="x" aria-label="Close" id="dx">×</button><h3 class="code">${esc(e.c||s.code)}</h3><span class="pill" style="background:${CV[st]}">${SC[st]}</span>
+ <dl><dt>Type</dt><dd>${TN[e.t]||esc(s.sheet)}</dd><dt>Drawing approval</dt><dd>${esc(s.dwg||'—')}</dd><dt>Cast date</dt><dd dir="ltr">${esc(s.cast||'—')}</dd><dt>Delivered to site</dt><dd dir="ltr">${esc(s.dl||'—')}</dd><dt>Installed</dt><dd dir="ltr">${esc(s.inst||'—')}</dd>
+ ${e.s&&e.s.length?`<dt>From drawing schedule</dt><dd class="code">${esc(e.s.join(' · '))}</dd>`:''}${s.rem?`<dt>Remarks</dt><dd>${esc(s.rem)}</dd>`:''}</dl>
+ ${sh.length?`<div class="sub">Appears on:</div><div class="chips">${sh.map(x=>`<button class="chip" data-p="${x.p}">${esc(x.name)}</button>`).join('')}</div>`:'<p class="sub">This code is not on the GA drawings (firewall, boundary wall and B1 stairs have separate drawings).</p>'}`;
+ $('#det').classList.add('on');$('#dx').onclick=()=>{$('#det').classList.remove('on');sel=null;drawOv();paint3()};
+ $('#det').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{view('drawings');openSheet(+b.dataset.p,k)});
+ drawOv();paint3()}
+// ---------- list & summary
+const TYPES=['col','sw','wall','beam','hcs','dt','stair','fw','bw'];
+$('#ft').innerHTML+=TYPES.map(t=>`<option value="${t}">${TN[t]}</option>`).join('');
+function allKeys(){return [...new Set([...Object.keys(D.st),...Object.keys(G.els)])]}
+function typeOf(k){if(G.els[k])return G.els[k].t;const s=(D.st[k]||{}).sheet||'';return{Columns:'col',Beams:'beam',WALL:/SW/.test(k)?'sw':'wall',DTS:'dt',STAIR:'stair',HCS:'hcs',FIREWALL:'fw','B.WALL':'bw'}[s]||'other'}
+function list(){const q=norm($('#q').value),ft=$('#ft').value,fs=$('#fs').value,fd=$('#fd').value;let n=0;
+ const rows=allKeys().filter(k=>D.st[k]).filter(k=>(!q||k.includes(q))&&(!ft||typeOf(k)===ft||(ft==='wall'&&typeOf(k)==='sw'&&false))&&(!fs||stOf(k)===fs)&&(!fd||(fd==='1')===!!(G.els[k]&&G.els[k].m.length))).sort();
+ $('#tb').innerHTML=rows.slice(0,600).map(k=>{const s=D.st[k],st=stOf(k);n++;return `<tr data-k="${esc(k)}"><td class="code">${esc(s.code)}</td><td>${TN[typeOf(k)]}</td><td><span class="dot" style="background:${CV[st]}"></span>${SC[st]}</td><td>${esc(s.dwg||'')}</td><td>${esc(s.cast||'')}</td><td>${esc(s.dl||'')}</td><td>${esc(s.inst||'')}</td><td>${esc(s.rem||'')}</td></tr>`}).join('');
+ $('#cnt').textContent=rows.length+' elements'}
+['#q','#ft','#fs','#fd'].forEach(s=>$(s).addEventListener('input',list));
+$('#tb').addEventListener('click',e=>{const r=e.target.closest('tr');if(r)select(r.dataset.k)});
+function sums(){let rows=D.summ.filter(r=>!/TOTAL/i.test(r.n)&&r.tot);if(!rows.length){const m={};for(const x of Object.values(D.st)){const r=m[x.sheet]=m[x.sheet]||{n:x.sheet,tot:0,cast:0,dl:0,inst:0};r.tot++;if(isD(x.cast))r.cast++;if(isD(x.dl))r.dl++;if(isD(x.inst))r.inst++}rows=Object.values(m)}
+ const bar=r=>{const t=r.tot||1;const c=Math.max(0,(r.cast||0)-(r.dl||0)),d=Math.max(0,(r.dl||0)-(r.inst||0));return `<div class="stk"><em style="width:${(r.inst||0)/t*100}%;background:var(--in)"></em><em style="width:${d/t*100}%;background:var(--dl)"></em><em style="width:${c/t*100}%;background:var(--ca)"></em></div>`};
+ const last=D.log.filter(l=>Object.entries(l).some(([k,v])=>Array.isArray(v)&&v.some(x=>+x>0))).slice(-1)[0];
+ const todayCast=Object.values(D.st).filter(s=>s.cast===D.date).map(s=>s.code);
+ const todayInst=Object.values(D.st).filter(s=>s.inst===D.date).map(s=>s.code);
+ $('#sumcards').innerHTML=`<div class="card"><h4>Progress by element type (from SUMMARY sheet)</h4>${rows.map(r=>`<div class="row"><span>${esc(r.n)}</span>${bar(r)}<span class="n">${r.cast||0}/${r.inst||0}/${r.tot}</span></div>`).join('')}<p class="sub">Figures: cast / installed / total. Green = installed, blue = on site, amber = at factory.</p></div>
+ <div class="card"><h4>New in report <bdi dir="ltr">${esc(D.date)}</bdi></h4><p><b>Cast on report date (${todayCast.length}):</b></p><div class="chips">${todayCast.map(c=>`<button class="chip code" data-c="${esc(c)}">${esc(c)}</button>`).join('')||'<span class="sub">Nothing recorded with the report date</span>'}</div>
+ <p><b>Installed on report date (${todayInst.length}):</b></p><div class="chips">${todayInst.map(c=>`<button class="chip code" data-c="${esc(c)}">${esc(c)}</button>`).join('')||'<span class="sub">None</span>'}</div>
+ ${last?`<p class="sub">Last Daily Log entry: <bdi dir="ltr">${esc(last.d)}</bdi></p>`:''}</div>`;
+ $('#sumcards').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>select(norm(b.dataset.c)))}
+// ---------- 3D
+let T3=null;
+const shade=(h,f)=>{const n=parseInt(h.slice(1),16);const r=Math.round(((n>>16)&255)*f),g=Math.round(((n>>8)&255)*f),b=Math.round((n&255)*f);return (r<<16)|(g<<8)|b};
+const FLOORS=[{z:0.3,cut:6.0,name:'Ground',p:[20,21],yaw:0},{z:5.6,cut:12.0,name:'First',p:[3,6.5],yaw:-Math.PI/2},{z:11.7,cut:16,name:'Roof',p:[20,6],yaw:0}];
+function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(init3,300);return}
+ const box=$('#m3');const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));box.appendChild(R.domElement);
+ const S=new THREE.Scene();const C=new THREE.PerspectiveCamera(45,1,.05,500);C.position.set(-18,38,48);
+ const O=new THREE.OrbitControls(C,R.domElement);O.target.set(19.3,4,11.3);O.update();
+ S.add(new THREE.HemisphereLight(0xffffff,0x888877,.85));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(-30,50,20);S.add(dl);
+ const gnd=new THREE.Mesh(new THREE.PlaneGeometry(70,50),new THREE.MeshLambertMaterial({color:0xd6d4cc,transparent:true,opacity:.55,depthWrite:false}));gnd.rotation.x=-Math.PI/2;gnd.position.set(19.3,-.02,11.3);S.add(gnd);
+ const gx=[0,6.26,6.83,11.86,18.24,23.14,29.46,35.36,38.86],gy=[0,3.255,9.88,13.13,17.73,22.56];const lm=new THREE.LineBasicMaterial({color:0xb06050});
+ for(const x of gx)S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,.01,-2),new THREE.Vector3(x,.01,24.5)]),lm));
+ for(const z of gy)S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2,.01,z),new THREE.Vector3(40.6,.01,z)]),lm));
+ const meshes=[];const geo=new THREE.BoxGeometry(1,1,1);
+ for(const b of G.boxes){const[k,t0,x,y,z,sx,sy,sz]=b;const t=(t0==='wall'&&/W15/.test(k))?'iwall':t0;const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0xffffff,transparent:true}));
+  m.scale.set(Math.max(.05,sx-.03),Math.max(.05,sz-.02),Math.max(.05,sy-.03));m.position.set(x,z,y);m.userData={k,t,bot:z-sz/2,top:z+sz/2};
+  const ed=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x333333,transparent:true,opacity:.35}));m.add(ed);S.add(m);meshes.push(m)}
+ // ---- walk mode
+ const W={on:false,yaw:0,pitch:0,keys:{},pad:{}};
+ function setWalk(on){W.on=on;O.enabled=!on;$('#walkpad').hidden=!on;$('#walk').textContent=on?'↩ Back to outside view':'🚶 Walk inside the floor';
+  $('#m3note').textContent=on?'Walk mode: drag to look around · W A S D or arrow keys to walk · Q / E up/down · Shift = faster · click any element for its data':'Approximate model generated from code positions on the drawings and schedule dimensions — for visual tracking only. Drag to rotate, wheel to zoom, right-click to pan. Shear walls use a darker shade of the status colour.';
+  if(on){let f=$('#flr').value;if(f==='all'){f='0';$('#flr').value='0'}const F=FLOORS[+f];$('#cut').value=F.cut;C.fov=70;C.updateProjectionMatrix();
+   goFloor(F);paint3()}
+  else{C.fov=45;C.updateProjectionMatrix();C.position.set(-18,38,48);O.target.set(19.3,4,11.3);O.update();$('#cut').value=16;$('#flr').value='all';paint3()}}
+ function goFloor(F){C.position.set(F.p[0],F.z+1.7,F.p[1]);W.yaw=F.yaw;W.pitch=0;applyLook()}
+ function applyLook(){C.rotation.order='YXZ';C.rotation.set(W.pitch,W.yaw,0)}
+ $('#walk').onclick=()=>setWalk(!W.on);$('#exitwalk').onclick=()=>setWalk(false);
+ $('#flr').addEventListener('change',()=>{const f=$('#flr').value;if(f!=='all'){$('#cut').value=FLOORS[+f].cut;if(W.on)goFloor(FLOORS[+f])}else $('#cut').value=16;paint3()});
+ let drag=null;
+ R.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,e.clientX,e.clientY]});
+ R.domElement.addEventListener('pointermove',e=>{if(W.on&&drag&&e.buttons){W.yaw+=(e.clientX-drag[2])*0.004;W.pitch=Math.max(-1.4,Math.min(1.4,W.pitch+(e.clientY-drag[3])*0.004));drag[2]=e.clientX;drag[3]=e.clientY;applyLook();return}if(!e.buttons)pick(e,false)});
+ R.domElement.addEventListener('pointerup',e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<=5)pick(e,true);drag=null});
+ R.domElement.addEventListener('wheel',e=>{if(!W.on)return;e.preventDefault();const d=new THREE.Vector3();C.getWorldDirection(d);d.y=0;d.normalize();C.position.addScaledVector(d,e.deltaY<0?0.8:-0.8)},{passive:false});
+ const isMv=()=>W.on&&$('#v-model').classList.contains('on');
+ window.addEventListener('keydown',e=>{if(!isMv()||/INPUT|SELECT/.test(document.activeElement.tagName))return;W.keys[e.code]=true;if(/Arrow|Space/.test(e.code))e.preventDefault()});
+ window.addEventListener('keyup',e=>{W.keys[e.code]=false});
+ $('#walkpad').querySelectorAll('[data-mv]').forEach(b=>{const k=b.dataset.mv;const on=e=>{e.preventDefault();W.pad[k]=true},off=()=>{W.pad[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+ let last=performance.now();
+ function step(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;if(!W.on)return;const K=W.keys,P=W.pad;const sp=(K.ShiftLeft||K.ShiftRight?7:3)*dt;
+  const fw=new THREE.Vector3(-Math.sin(W.yaw),0,-Math.cos(W.yaw)),rt=new THREE.Vector3(Math.cos(W.yaw),0,-Math.sin(W.yaw));
+  if(K.KeyW||K.ArrowUp||P.f)C.position.addScaledVector(fw,sp);if(K.KeyS||K.ArrowDown||P.b)C.position.addScaledVector(fw,-sp);
+  if(K.KeyD||P.r)C.position.addScaledVector(rt,sp);if(K.KeyA||P.l)C.position.addScaledVector(rt,-sp);
+  if(K.ArrowLeft||P.tl){W.yaw+=1.6*dt;applyLook()}if(K.ArrowRight||P.tr){W.yaw-=1.6*dt;applyLook()}
+  if(K.KeyE||K.PageUp||P.u)C.position.y+=sp;if(K.KeyQ||K.PageDown||P.d)C.position.y-=sp}
+ const rc=new THREE.Raycaster(),mv=new THREE.Vector2();
+ function pick(e,click){const r=R.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mv,C);
+  const h=rc.intersectObjects(meshes.filter(m=>m.visible),false)[0];const tip=$('#tip');
+  if(h){const k=h.object.userData.k;if(click)select(k);else{tip.textContent=(G.els[k]?G.els[k].c:k)+' — '+SC[stOf(k)];tip.style.display='block';tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY+12+'px'}}else tip.style.display='none'}
+ const rs=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()};const ro3=new ResizeObserver(rs);ro3.observe(box);
+ (function loop(){requestAnimationFrame(loop);step();if(box.offsetParent)R.render(S,C)})();
+ T3={meshes,W};$('#ld3').style.display='none';
+ $('#m3ctl').addEventListener('input',paint3);paint3()}
+function inFloor(u,f){if(f==='all')return true;if(u.t==='col')return true;const F=FLOORS[+f],lo=f==='0'?-4:F.z-0.45,hi=f==='2'?99:FLOORS[+f+1].z-0.01;return u.top>lo+0.3&&u.bot<hi}
+function paint3(){if(!T3)return;const on={};$('#m3ctl').querySelectorAll('[data-t]').forEach(c=>on[c.dataset.t]=c.checked);const gh=$('#ghost').checked,cut=+$('#cut').value,fl=$('#flr').value;
+ for(const m of T3.meshes){const u=m.userData,k=u.k,c=col(k);const pend=c==='nc'||c==='x'||c==='none';const sw=u.t==='sw';
+  m.visible=on[u.t]&&!(gh&&pend)&&u.bot<cut&&inFloor(u,fl);
+  m.material.color.set(sw?shade(HEX[c],.6):HEX[c]);m.material.opacity=k===sel?1:pend?(sw?.45:.28):.92;
+  m.children[0].material.color.set(k===sel?0x000000:sw?0x1a1a1a:0x333333);m.children[0].material.opacity=k===sel?1:sw?.8:.35}}
+// ---------- views & modes
+function view(v){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+ if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='model')init3();if(v==='drawings'&&cur)setTimeout(fit,0)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>view(b.dataset.v));
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('tyb-mode',mode)}catch(e){}refresh()});
+function refresh(){daily();legend();kpis();sheetList();drawOv();list();sums();paint3();if(sel&&$('#det').classList.contains('on'))select(sel)}
+// ---------- daily report
+let LASTNEW=null,UPLOGS=[];
+function actDates(){const c={};for(const s of Object.values(D.st))for(const f of['cast','dl','inst'])if(isD(s[f])){c[s[f]]=c[s[f]]||{cast:0,dl:0,inst:0};c[s[f]][f]++}return c}
+function dayLists(d){const r={cast:[],dl:[],inst:[]};for(const[k,s]of Object.entries(D.st))for(const f of['cast','dl','inst'])if(s[f]===d)r[f].push(k);return r}
+const TORD=['col','sw','wall','beam','hcs','dt','stair','fw','bw','other'];
+function grp(keys){const g={};for(const k of keys){const t=typeOf(k);(g[t]=g[t]||[]).push(k)}return TORD.filter(t=>g[t]).map(t=>[t,g[t].sort()])}
+const chips=keys=>keys.map(k=>`<button class="chip code" data-k="${esc(k)}">${esc((D.st[k]||{}).code||k)}</button>`).join('');
+function daily(){if(!D)return;const A=actDates();const ds=Object.keys(A).sort();if(!DAY||!isD(DAY))DAY=ds.filter(d=>d<=D.date).slice(-1)[0]||ds.slice(-1)[0]||D.date;
+ $('#dday').value=DAY;const L=dayLists(DAY);
+ const cum=f=>Object.values(D.st).filter(s=>isD(s[f])&&s[f]<=DAY).length,tot=Object.keys(D.st).length;
+ $('#dkpi').innerHTML=[['cast','Cast','ca'],['dl','Delivered to site','dl'],['inst','Installed','in']].map(([f,t,c])=>`<div class="card"><span>${t} on <bdi dir="ltr">${esc(DAY)}</bdi></span><b style="color:${CV[c]}">${L[f].length}</b><span>Cumulative to this day: ${cum(f)} of ${tot}</span></div>`).join('');
+ $('#dcols').innerHTML=[['cast','Casting (production)','ca'],['dl','Delivery to site','dl'],['inst','Installation','in']].map(([f,t,c])=>`<div class="card"><h4>${t}<i style="background:${CV[c]}">${L[f].length}</i></h4>${L[f].length?grp(L[f]).map(([ty,ks])=>`<div class="dgrp"><small>${TN[ty]||ty} — ${ks.length}</small><div class="chips">${chips(ks)}</div></div>`).join(''):'<p class="sub">Nothing recorded on this day.</p>'}</div>`).join('');
+ const recent=ds.slice().reverse().slice(0,60);
+ $('#dcal').innerHTML=recent.map(d=>`<button data-d="${d}" aria-current="${d===DAY}"><b>${d.slice(8)}/${d.slice(5,7)}</b><span>C ${A[d].cast} · D ${A[d].dl} · I ${A[d].inst}</span></button>`).join('');
+ $('#dnew').innerHTML=LASTNEW?`<div class="newbox"><h4>New in the uploaded report (${esc(LASTNEW.file)} · report <bdi dir="ltr">${esc(LASTNEW.date)}</bdi>)</h4>
+  ${[['cast','Cast','ca'],['dl','Delivered','dl'],['inst','Installed','in']].map(([f,t,c])=>`<div class="dgrp"><small>${t}: ${LASTNEW[f].length}</small><div class="chips">${chips(LASTNEW[f])}</div></div>`).join('')}
+  ${LASTNEW.changed.length?`<div class="dgrp"><small>Dates changed on existing elements: ${LASTNEW.changed.length}</small><div class="chips">${chips(LASTNEW.changed)}</div></div>`:''}</div>`:'';
+ $('#dlog').innerHTML=UPLOGS.length?UPLOGS.slice().reverse().map(u=>`<div>• Report <bdi dir="ltr">${esc(u.date)}</bdi> uploaded <bdi dir="ltr">${esc((u.at||'').slice(0,16).replace('T',' '))}</bdi> — new: cast ${u.n[0]}, delivered ${u.n[1]}, installed ${u.n[2]}</div>`).join(''):'No report uploaded from this page yet. Uploads will be logged here.';
+ if(mode==='day')legend()}
+function setDay(d){DAY=d;daily();if(mode==='day'){legend();sheetList();drawOv();paint3()}}
+$('#dday').addEventListener('change',e=>{if(isD(e.target.value))setDay(e.target.value)});
+$('#dprev').onclick=()=>{const ds=Object.keys(actDates()).sort();const p=ds.filter(d=>d<DAY).pop();if(p)setDay(p)};
+$('#dnext').onclick=()=>{const ds=Object.keys(actDates()).sort();const n=ds.find(d=>d>DAY);if(n)setDay(n)};
+$('#dcal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)setDay(b.dataset.d)});
+$('#daily').addEventListener('click',e=>{const b=e.target.closest('.chip[data-k]');if(b)select(b.dataset.k)});
+$('#dshow').onclick=()=>{mode='day';document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m==='day'));refresh();const L=dayLists(DAY);const ks=[...L.inst,...L.dl,...L.cast];const pg=ks.map(k=>G.els[k]&&G.els[k].m[0]).find(Boolean);view('drawings');if(pg)openSheet(pg.p)};
+function buildReport(day){const L=dayLists(day);const SM={Columns:'Columns',Beams:'Beams',WALL:'Walls',DTS:'Double Tees',STAIR:'Staircase',HCS:'HCS',FIREWALL:'FIREWALL','B.WALL':'BOUNDARY WALL'};
+ const rows=(D.summ||[]).filter(r=>!/TOTAL/i.test(r.n)&&r.tot).map(r=>({n:r.n,tot:r.tot,c:0,d:0,i:0,dc:0,dd:0,di:0,cnt:0}));const byN={};rows.forEach(r=>byN[r.n]=r);
+ for(const s of Object.values(D.st)){const r=byN[SM[s.sheet]];if(!r)continue;r.cnt++;if(isD(s.cast)&&s.cast<=day)r.c++;if(isD(s.dl)&&s.dl<=day)r.d++;if(isD(s.inst)&&s.inst<=day)r.i++;if(s.cast===day)r.dc++;if(s.dl===day)r.dd++;if(s.inst===day)r.di++}
+ for(const r of rows)if(!r.cnt){const o=D.summ.find(x=>x.n===r.n);if(o&&day>=D.date){r.c=o.cast||0;r.d=o.dl||0;r.i=o.inst||0}}
+ const nm=x=>x.replace(/^BOUNDARY WALL$/,'Boundary Wall').replace(/^BOUNDARY Columns$/,'Boundary Columns').replace(/^FIREWALL$/,'Firewall');
+ const T=rows.reduce((a,r)=>({tot:a.tot+r.tot,c:a.c+r.c,d:a.d+r.d,i:a.i+r.i,dc:a.dc+r.dc,dd:a.dd+r.dd,di:a.di+r.di}),{tot:0,c:0,d:0,i:0,dc:0,dd:0,di:0});
+ const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—';const dt=new Date(day+'T00:00:00Z');
+ const dstr=dt.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
+ const secs=[['1. CASTING (PRODUCTION)',L.cast],['2. DELIVERY TO SITE',L.dl],['3. INSTALLATION',L.inst]];
+ const code=k=>(D.st[k]||{}).code||k;
+ // plain text (WhatsApp-friendly)
+ const pad=(x,n)=>String(x).padEnd(n),lp=(x,n)=>String(x).padStart(n);
+ let t=`*TAYBAH 115/13.8 kV SUBSTATION — PRECAST*\n*Daily Progress Report — ${dstr}*\nProject: TYB · Precast: KPC-653 · Drawings: EA-1119524 IFC\n\n*DAY SUMMARY*\n• Cast: ${L.cast.length}\n• Delivered to site: ${L.dl.length}\n• Installed: ${L.inst.length}\n`;
+ for(const[h,ks]of secs){t+=`\n*${h} — ${ks.length}*\n`;if(!ks.length)t+='• Nil\n';else for(const[ty,a]of grp(ks))t+=`• ${TN[ty]||ty} (${a.length}): ${a.map(code).join(', ')}\n`}
+ t+='\n*CUMULATIVE PROGRESS (as of '+day+')*\n```\n'+pad('Element',17)+lp('Total',6)+lp('Cast',6)+lp('Deliv',6)+lp('Inst',6)+'\n'+'-'.repeat(41)+'\n';
+ for(const r of rows)t+=pad(nm(r.n),17)+lp(r.tot,6)+lp(r.c,6)+lp(r.d,6)+lp(r.i,6)+'\n';
+ t+='-'.repeat(41)+'\n'+pad('TOTAL',17)+lp(T.tot,6)+lp(T.c,6)+lp(T.d,6)+lp(T.i,6)+'\n'+pad('Progress',17)+lp('',6)+lp(pc(T.c,T.tot),6)+lp(pc(T.d,T.tot),6)+lp(pc(T.i,T.tot),6)+'\n```\n';
+ t+=`\nRemaining to cast: ${T.tot-T.c} · Cast, awaiting delivery: ${T.c-T.d} · On site, awaiting installation: ${T.d-T.i}\n_Cumulative figures counted from dated element entries in the daily report._\nSource: ${D.src||'Daily Report'}`;
+ // HTML (email)
+ const st='border:1px solid #c9c9c9;padding:4px 8px;font:13px Arial,sans-serif';const th=st+';background:#1f3a5f;color:#fff;text-align:left';const num=st+';text-align:right';
+ let h=`<div style="font:14px Arial,sans-serif;color:#1a1a1a"><div style="font-size:17px;font-weight:bold;color:#1f3a5f">Taybah 115/13.8 kV Substation — Precast</div><div style="font-size:15px;font-weight:bold;margin:2px 0 4px">Daily Progress Report — ${esc(dstr)}</div><div style="color:#555;font-size:12px;margin-bottom:12px">Project: TYB · Precast: KPC-653 · Drawings: EA-1119524 IFC</div>`;
+ h+=`<table style="border-collapse:collapse;margin-bottom:14px"><tr><th style="${th}">Activity on ${day}</th><th style="${th};text-align:right">Qty</th></tr><tr><td style="${st}">Cast</td><td style="${num}">${L.cast.length}</td></tr><tr><td style="${st}">Delivered to site</td><td style="${num}">${L.dl.length}</td></tr><tr><td style="${st}">Installed</td><td style="${num}">${L.inst.length}</td></tr></table>`;
+ for(const[hd,ks]of secs){h+=`<div style="font-weight:bold;color:#1f3a5f;margin:10px 0 4px">${hd} — ${ks.length}</div>`;h+=ks.length?`<table style="border-collapse:collapse"><tr><th style="${th}">Element</th><th style="${th};text-align:right">Qty</th><th style="${th}">Codes</th></tr>${grp(ks).map(([ty,a])=>`<tr><td style="${st}">${TN[ty]||ty}</td><td style="${num}">${a.length}</td><td style="${st};font-family:Consolas,monospace">${a.map(k=>esc(code(k))).join(', ')}</td></tr>`).join('')}</table>`:'<div style="color:#777">Nil</div>'}
+ h+=`<div style="font-weight:bold;color:#1f3a5f;margin:16px 0 4px">CUMULATIVE PROGRESS (as of ${day})</div><table style="border-collapse:collapse"><tr><th style="${th}">Element</th><th style="${th};text-align:right">Total</th><th style="${th};text-align:right">Cast</th><th style="${th};text-align:right">Delivered</th><th style="${th};text-align:right">Installed</th><th style="${th};text-align:right">Cast %</th><th style="${th};text-align:right">Installed %</th></tr>`;
+ h+=rows.map(r=>`<tr><td style="${st}">${esc(nm(r.n))}</td><td style="${num}">${r.tot}</td><td style="${num}">${r.c}</td><td style="${num}">${r.d}</td><td style="${num}">${r.i}</td><td style="${num}">${pc(r.c,r.tot)}</td><td style="${num}">${pc(r.i,r.tot)}</td></tr>`).join('');
+ h+=`<tr style="font-weight:bold;background:#eef2f7"><td style="${st}">TOTAL</td><td style="${num}">${T.tot}</td><td style="${num}">${T.c}</td><td style="${num}">${T.d}</td><td style="${num}">${T.i}</td><td style="${num}">${pc(T.c,T.tot)}</td><td style="${num}">${pc(T.i,T.tot)}</td></tr></table>`;
+ h+=`<div style="margin-top:10px">Remaining to cast: <b>${T.tot-T.c}</b> · Cast, awaiting delivery: <b>${T.c-T.d}</b> · On site, awaiting installation: <b>${T.d-T.i}</b></div><div style="color:#777;font-size:11px;margin-top:8px">Cumulative figures counted from dated element entries in the daily report. Source: ${esc(D.src||'Daily Report')}</div></div>`;
+ return{text:t,html:h}}
+$('#dcopy').onclick=async()=>{const r=buildReport(DAY);try{if(window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([r.text],{type:'text/plain'}),'text/html':new Blob([r.html],{type:'text/html'})})])}else await navigator.clipboard.writeText(r.text);toast('Report copied — paste into WhatsApp (text) or Outlook/Gmail (formatted tables)')}catch(e){try{await navigator.clipboard.writeText(r.text);toast('Report copied as text')}catch(e2){toast('Browser blocked copying')}}};
+function diffNew(prev,nd){const r={cast:[],dl:[],inst:[],changed:[]};for(const[k,s]of Object.entries(nd.st)){const o=prev.st[k]||{};for(const f of['cast','dl','inst'])if(isD(s[f])&&!isD(o[f]))r[f].push(k);if(['cast','dl','inst'].some(f=>isD(s[f])&&isD(o[f])&&s[f]!==o[f]))r.changed.push(k)}return r}
+// ---------- Supabase (gihan-cafe project): public read, admin-only write
+const SB_URL='https://nsolijkjyvolbuvvprcn.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5zb2xpamtqeXZvbGJ1dnZwcmNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3ODc1NzksImV4cCI6MjEwOTM2MzU3OX0.iXh-_wKdxq31nvNPZtAeFTUpMhs8qsaA1i4lyBjCdDM';
+let SESSION=null;try{SESSION=JSON.parse(localStorage.getItem('tyb-session')||'null')}catch(e){}
+function saveSess(d){SESSION={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in||3600)*1000};try{localStorage.setItem('tyb-session',JSON.stringify(SESSION))}catch(e){};adminUI()}
+async function authReq(grant,body){const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error_description||d.msg||'Sign-in failed');saveSess(d);return d}
+async function token(){if(!SESSION)return null;if(Date.now()>SESSION.expires_at-60000){try{await authReq('refresh_token',{refresh_token:SESSION.refresh_token})}catch(e){signOut();return null}}return SESSION.access_token}
+function signOut(){SESSION=null;try{localStorage.removeItem('tyb-session')}catch(e){};adminUI()}
+function adminUI(){$('#uplbtn').hidden=!SESSION;$('#signin').textContent=SESSION?'Sign out':'🔒 Admin'}
+async function sb(path,opt={}){const t=opt.auth?await token():null;if(opt.auth&&!t)throw new Error('not signed in');const h={apikey:SB_KEY,Authorization:'Bearer '+(t||SB_KEY),'Content-Type':'application/json'};if(opt.prefer)h.Prefer=opt.prefer;
+ const r=await fetch(SB_URL+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body});if(!r.ok)throw new Error(await r.text());return(r.headers.get('content-type')||'').includes('json')?r.json():null}
+$('#signin').onclick=()=>{if(SESSION){signOut();toast('Signed out');return}$('#lerr').textContent='';$('#logindlg').showModal()};
+$('#loginform').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();const u=$('#lu').value.trim(),p=$('#lp').value;
+ try{await authReq('password',{email:u.includes('@')?u:u+'@jihan-cafe.local',password:p});$('#lp').value='';$('#logindlg').close();toast('Signed in — you can upload the daily report now')}catch(x){$('#lerr').textContent='Wrong username or password'}});
+// ---------- Excel parser (same rules used to build the baseline)
+function dstr(v){if(v==null||v==='')return null;if(v instanceof Date)return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
+ if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);return d?d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0'):null}
+ const m=String(v).trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return String(v).trim()||null}
+function parseWB(wb,name){const st={};const skip=['SUMMARY','DAILY LOG'];
+ for(const sn of wb.SheetNames){if(skip.includes(sn.toUpperCase().trim()))continue;const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});let cols=null;
+  for(const r of rows){const a=r[0];if(typeof a==='string'&&a.trim().toUpperCase()==='ELEMENT CODE'){cols={};r.forEach((h,i)=>{h=String(h||'').toUpperCase();if(h.includes('DATE OF CASTING'))cols.cast=i;else if(h.includes('SBF'))cols.sbf=i;else if(h.includes('DELIVERY'))cols.dl=i;else if(h.includes('INSTALL'))cols.inst=i});continue}
+   if(cols&&typeof a==='string'&&/^(115|KPC653)-/.test(a.trim())){const k=norm(a);const last=r.filter(x=>x!=null).slice(-1)[0];
+    st[k]={code:a.trim(),sheet:sn,dwg:r.slice(1,4).filter(x=>typeof x==='string').join(' '),cast:cols.cast!=null?dstr(r[cols.cast]):null,dl:cols.dl!=null?dstr(r[cols.dl]):null,inst:cols.inst!=null?dstr(r[cols.inst]):null,rem:(typeof r[r.length-1]==='string'&&r.length>=8)?r[r.length-1]:null}}}}
+ const sw=wb.Sheets['SUMMARY'];let date=null,summ=[],log=[];
+ if(sw){const rows=XLSX.utils.sheet_to_json(sw,{header:1,raw:true,defval:null});for(const r of rows.slice(0,6)){const v=r[15];if(v!=null){date=dstr(v);break}}
+  for(const r of rows.slice(3,20))if(r[1]&&typeof r[2]==='number')summ.push({n:String(r[1]),tot:r[2],dwg:r[3],cast:r[6],dl:r[9],inst:r[12]})}
+ const lw=wb.Sheets['DAILY LOG'];if(lw){const idx={col:2,beam:6,wall:10,dt:15,stair:19,hcs:23,can:27,fw:31,bw:35,bcol:39};
+  for(const r of XLSX.utils.sheet_to_json(lw,{header:1,raw:true,defval:null})){const d=r[1];if(!(d instanceof Date||typeof d==='number'))continue;const row={d:dstr(d)};
+   for(const[n,i]of Object.entries(idx))row[n]=n==='wall'?[r[i+1]||0,r[i+3]||0,r[i+4]||0]:[r[i+1]||0,r[i+2]||0,r[i+3]||0];log.push(row)}}
+ if(!date){const ds=Object.values(st).flatMap(s=>[s.cast,s.dl,s.inst]).filter(x=>/^\d{4}-/.test(x||'')).sort();date=ds.slice(-1)[0]||'—'}
+ return{date,st,summ,log,src:name}}
+$('#upl').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(!window.XLSX){toast('Excel library still loading, try again in a few seconds');return}
+ try{const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});const nd=parseWB(wb,f.name);const n=Object.keys(nd.st).length;if(n<50)throw new Error('Not enough element codes found — is this the Daily Report file?');
+  const prev=D;const dn=diffNew(prev,nd);D=nd;LASTNEW=Object.assign({file:f.name,date:nd.date},dn);
+  const ent={date:nd.date,at:new Date().toISOString(),file:f.name,n:[dn.cast.length,dn.dl.length,dn.inst.length],cast:dn.cast,dl:dn.dl,inst:dn.inst};UPLOGS=UPLOGS.concat([ent]);
+  try{localStorage.setItem('tyb-uplogs',JSON.stringify(UPLOGS))}catch(e){}
+  const nd8=[...dn.inst,...dn.dl,...dn.cast].map(k=>[nd.st[k].inst,nd.st[k].dl,nd.st[k].cast]).flat().filter(isD).sort();DAY=nd8.length?nd8[nd8.length-1]:nd.date;
+  refresh();view('daily');let msg=`Loaded report ${nd.date}: new ${dn.cast.length} cast, ${dn.dl.length} delivered, ${dn.inst.length} installed`;
+  try{await sb('tyb_current',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'current',data:nd,report_date:String(nd.date),updated_at:new Date().toISOString()})});
+   await sb('tyb_uploads',{method:'POST',auth:true,prefer:'return=minimal',body:JSON.stringify({report_date:String(nd.date),file:f.name,entry:ent})});msg+=' · saved for everyone'}
+  catch(err){msg+=' · NOT saved (sign in as admin)'}
+  toast(msg)}catch(err){toast('Could not read file: '+err.message)}e.target.value=''});
+// ---------- boot
+(async()=>{try{const[g,b]=await Promise.all([fetch('data/geo.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()),fetch('data/base.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json())]);G=g;D=b;}catch(e){$('#ld').textContent='Could not load data';return}
+ try{const m=localStorage.getItem('tyb-mode');if(m){mode=m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m))}}catch(e){}
+ try{UPLOGS=JSON.parse(localStorage.getItem('tyb-uplogs')||'[]')}catch(e){}
+ refresh();openSheet(7);const h=location.hash.slice(1);view(['drawings','model','list','daily'].includes(h)?h:'drawings');
+ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['drawings','model','list','daily'].includes(h))view(h)});
+ adminUI();
+ try{const cur=await sb('tyb_current?id=eq.current&select=data');if(cur&&cur[0]&&cur[0].data&&cur[0].data.st&&String(cur[0].data.date)>=String(D.date)){D=cur[0].data;refresh()}}catch(e){console.warn('load current',e)}
+ try{const ups=await sb('tyb_uploads?select=entry&order=uploaded_at.asc');if(ups&&ups.length){const m={};for(const u of [...ups.map(x=>x.entry),...UPLOGS])m[u.date+'|'+u.at]=u;UPLOGS=Object.values(m).sort((a,b)=>a.at<b.at?-1:1);daily()}}catch(e){console.warn('load uploads',e)}})();
+}
+</script>
+</body>
+</html>
