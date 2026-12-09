@@ -350,7 +350,7 @@ function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(i
  const S=new THREE.Scene();const C=new THREE.PerspectiveCamera(45,1,.05,500);C.position.set(-26,46,58);
  const O=new THREE.OrbitControls(C,R.domElement);O.target.set(19.3,4,11.3);O.update();
  S.add(new THREE.HemisphereLight(0xffffff,0x888877,.85));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(-30,50,20);S.add(dl);
- const gnd=new THREE.Mesh(new THREE.PlaneGeometry(64,62),new THREE.MeshLambertMaterial({color:0xd6d4cc,transparent:true,opacity:.55,depthWrite:false}));gnd.rotation.x=-Math.PI/2;gnd.position.set(18.6,-.02,11.1);S.add(gnd);
+ const gnd=new THREE.Mesh(new THREE.PlaneGeometry(49.15,49.15),new THREE.MeshLambertMaterial({color:0xd6d4cc,transparent:true,opacity:.55,depthWrite:false}));gnd.rotation.x=-Math.PI/2;gnd.position.set(18.61,-.02,11.1);S.add(gnd);
  const gx=[0,6.26,6.83,11.86,18.24,23.14,29.46,35.36,38.86],gy=[0,3.255,9.88,13.13,17.73,22.56];const lm=new THREE.LineBasicMaterial({color:0xb06050});
  for(const x of gx)S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,.01,-2),new THREE.Vector3(x,.01,24.5)]),lm));
  for(const z of gy)S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2,.01,z),new THREE.Vector3(40.6,.01,z)]),lm));
