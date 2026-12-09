@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Taybah SS — Precast Tracker</title>
-<meta property="og:title" content="Taybah SS — Precast Tracker">
+<title>Taybah SS — Site Tracker</title>
+<meta property="og:title" content="Taybah SS — Site Tracker">
 <meta property="og:description" content="Taybah 115/13.8 kV Substation — precast progress: drawings, 3D model and daily report.">
 <meta property="og:image" content="https://taybah-precast.pages.dev/thumb.png">
 <meta property="og:type" content="website">
@@ -126,16 +126,30 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
  aside#det{position:absolute;inset-inline-end:0;inset-block:0;z-index:4;width:min(320px,92vw);box-shadow:0 0 30px #0004}
  .kpis{margin-inline-start:0}.legend{margin-inline-start:0;width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sect{display:flex;gap:8px;padding:8px max(2vw,12px) 0;background:var(--panel)}
+.sbtn{font:inherit;font-size:16px;font-weight:600;padding:9px 18px;border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;background:transparent;color:var(--mute);cursor:pointer}
+.sbtn[aria-selected=true]{background:var(--acc);color:var(--panel);border-color:var(--acc)}
+body[data-sec=civil] nav,body[data-sec=civil] #kpis,body[data-sec=civil] #kpif{display:none}
+body[data-sec=civil] main>.view{display:none}body[data-sec=civil] main>#v-civil{display:block;overflow:auto}
+.civ{max-width:1100px;margin:0 auto;padding:20px max(2vw,12px)}.civ h2{margin:0 0 4px}
+.civg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:16px}
+.civg .card{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.civg .card b{display:block;font-size:15px}.civg .card small{color:var(--mute)}
+.civg .st{display:inline-block;margin-top:8px;font-size:12px;padding:2px 8px;border-radius:99px;background:#eee;color:#555}
 </style>
 </head>
 <body>
 <header>
   <div>
-    <h1>Taybah 115/13.8 kV Substation — Precast Tracker</h1>
+    <h1>Taybah 115/13.8 kV Substation — Site Tracker</h1>
     <div class="sub">KPC-653 · Drawings EA-1119524 IFC (29-09-2026 · TR-0083) · <span id="rdate">…</span> · <span id="srcname"></span></div>
   </div>
   <div class="kpis" id="kpis"></div><div id="kpif" class="sub" style="font-size:12px;text-align:right;margin-top:-2px"></div>
 </header>
+<div class="sect" role="tablist" aria-label="Work package">
+  <button class="sbtn" data-s="precast" aria-selected="true">🏗 Precast</button>
+  <button class="sbtn" data-s="civil" aria-selected="false">🧱 Concrete Works</button>
+</div>
 <nav>
   <button class="tab" role="tab" data-v="drawings" aria-selected="true">Drawings</button>
   <button class="tab" role="tab" data-v="model" aria-selected="false">3D Model</button>
@@ -152,6 +166,13 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
   <div class="legend" id="legend"></div>
 </nav>
 <main>
+  <section class="view" id="v-civil">
+    <div class="civ">
+      <h2>Concrete Works (cast-in-situ)</h2>
+      <p class="sub">Separate from the precast package. Items are added one by one; each will get its own drawing sheet, 3D view and tracking.</p>
+      <div class="civg" id="civg"></div>
+    </div>
+  </section>
   <section class="view on" id="v-drawings">
     <div id="sheets"></div>
     <div id="stage"><button id="shbtn" class="btn" style="display:none;position:absolute;top:10px;inset-inline-start:10px;z-index:2;background:var(--panel)">☰ Sheets</button>
@@ -172,6 +193,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
         <label><input type="checkbox" data-t="hcs" checked> HCS slabs</label>
         <label><input type="checkbox" data-t="dt" checked> Double Tee</label>
         <label><input type="checkbox" data-t="stair" checked> Stairs</label>
+        <label><input type="checkbox" data-t="fw" checked> Firewalls</label>
         <b style="margin-top:4px">Boundary wall</b>
         <label><input type="checkbox" data-t="bw" checked> Precast panels</label>
         <label><input type="checkbox" data-t="bcol" checked> Columns &amp; gates</label>
@@ -242,7 +264,7 @@ const CV={nc:'var(--nc)',ca:'var(--ca)',dl:'var(--dl)',in:'var(--in)',x:'var(--n
 const HEX={nc:'#d9412b',ca:'#e9a100',dl:'#2f6fd6',in:'#1e9e58',x:'#b9bcc1',none:'#d8d7d2'};CV.none='#d8d7d2';
 let DAY=null;const isD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
 let G=null,D=null,mode='prod',cur=null,sel=null,db=null;
-const bwc=a=>{a=String(a).trim();return /TAY-BW-/i.test(a)?a.replace(/^KPC653-FAB-/i,'').replace(/\.R[0-9A-Z]+$/i,''):a};
+const bwc=a=>{a=String(a).trim();return /TAY-(BW|GF)-/i.test(a)?a.replace(/^KPC653-FAB-/i,'').replace(/\.R[0-9A-Z]+$/i,''):a};
 const norm=k=>String(k).toUpperCase().replace(/[^A-Z0-9]/g,'').replace('W15GS','W15S').replace('W10GS','W10S').replace('W10S','W15S');
 const stOf=k=>{const s=D.st[k];if(!s)return 'x';if(s.inst)return 'in';if(s.dl)return 'dl';if(s.cast)return 'ca';return 'nc'};
 // colour per mode
@@ -256,7 +278,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';cl
 // ---------- KPIs
 let CURV='drawings';
 const kt=k=>{const t=typeOf(k);return t==='wall'&&/W15/i.test(k)?'iwall':t};
-const KLAB={col:'Columns',sw:'Shear walls',wall:'External walls',iwall:'Internal walls',beam:'Beams',hcs:'HCS slabs',dt:'Double Tee',stair:'Stairs',bw:'Boundary wall panels',bcol:'Boundary columns'};
+const KLAB={col:'Columns',sw:'Shear walls',wall:'External walls',iwall:'Internal walls',beam:'Beams',hcs:'HCS slabs',dt:'Double Tee',stair:'Stairs',fw:'Firewalls',bw:'Boundary wall panels',bcol:'Boundary columns'};
 function kpiFilter(){
  if(CURV==='model'){const cs=[...$('#m3ctl').querySelectorAll('[data-t]')],on=cs.filter(c=>c.checked).map(c=>c.dataset.t);
   if(on.length&&on.length<cs.length)return{set:new Set(on),label:on.map(t=>KLAB[t]||t).join(' + ')}}
@@ -266,7 +288,7 @@ function kpis(){const F=kpiFilter();let T=D.summ.find(r=>/TOTAL/i.test(r.n));con
  if(F){const S=F.set,row=n=>(D.summ||[]).find(r=>r.n===n&&r.tot),add=(a,b)=>({tot:a.tot+b.tot,cast:a.cast+(b.cast||0),dl:a.dl+(b.dl||0),inst:a.inst+(b.inst||0)});
   let acc={tot:0,cast:0,dl:0,inst:0};const left=new Set(S);
   // whole report categories → use the report's own SUMMARY figures so they match the Excel exactly
-  const cats=[[['col'],'Columns'],[['beam'],'Beams'],[['dt'],'Double Tees'],[['stair'],'Staircase'],[['hcs'],'HCS'],[['wall','iwall','sw'],'Walls']];
+  const cats=[[['col'],'Columns'],[['beam'],'Beams'],[['dt'],'Double Tees'],[['stair'],'Staircase'],[['hcs'],'HCS'],[['fw'],'FIREWALL'],[['wall','iwall','sw'],'Walls']];
   for(const[ts,n]of cats){const r=row(n);if(r&&ts.every(t=>left.has(t))){acc=add(acc,r);ts.forEach(t=>left.delete(t))}}
   for(const bt of['bw','bcol'])if(left.has(bt)){const ks=Object.keys(G.els).filter(k=>G.els[k].t===bt),v=cnt(ks.map(k=>D.st[k]||{}));acc=add(acc,v);left.delete(bt)}
   if(left.size)acc=add(acc,cnt(Object.entries(D.st).filter(([k])=>left.has(kt(k))).map(e=>e[1])));
@@ -307,7 +329,7 @@ function focusOn(k){const e=G.els[k];const m=e&&e.m.find(m=>m.p===cur.p);if(!m){
  window.addEventListener('resize',()=>{if($('#v-drawings').classList.contains('on'))fit()})}
 // ---------- details
 function select(k){sel=k;const e=G.els[k]||{c:(D.st[k]||{}).code||k,t:'other',m:[],s:[]};const s=D.st[k]||{};const st=stOf(k);
- const sh=e.m.map(m=>G.sheets.find(x=>x.p===m.p)).filter(Boolean);
+ const sh=[...new Set(e.m.map(m=>m.p))].map(p=>G.sheets.find(x=>x.p===p)).filter(Boolean);
  $('#det').innerHTML=`<button class="x" aria-label="Close" id="dx">×</button><h3 class="code">${esc(e.c||s.code)}</h3><span class="pill" style="background:${CV[st]}">${SC[st]}</span>
  <dl><dt>Type</dt><dd>${TN[e.t]||esc(s.sheet)}</dd><dt>Drawing approval</dt><dd>${esc(s.dwg||'—')}</dd><dt>Cast date</dt><dd dir="ltr">${esc(s.cast||'—')}</dd><dt>Delivered to site</dt><dd dir="ltr">${esc(s.dl||'—')}</dd><dt>Installed</dt><dd dir="ltr">${esc(s.inst||'—')}</dd>
  ${e.s&&e.s.length?`<dt>From drawing schedule</dt><dd class="code">${esc(e.s.join(' · '))}</dd>`:''}${s.rem?`<dt>Remarks</dt><dd>${esc(s.rem)}</dd>`:''}</dl>
@@ -411,8 +433,13 @@ function paint3(){if(!T3)return;if(T3.AS)T3.AS.visible=$('#asph').checked;const 
   m.visible=on[u.t]&&!(gh&&pend)&&u.bot<cut&&inFloor(u,fl);
   m.material.color.set(sw?shade(HEX[c],.6):HEX[c]);m.material.opacity=k===sel?1:pend?(sw?.45:.28):.92;
   m.children[0].material.color.set(k===sel?0x000000:sw?0x1a1a1a:0x333333);m.children[0].material.opacity=k===sel?1:sw?.8:.35}}
+// ---------- work-package sections (Precast / Concrete Works)
+const CIVIL=[['Boundary wall foundation','C-035 · grade beam / retaining wall'],['Power transformer foundations','C-027 · incl. steel gratings'],['Firewall foundations','C-034 · EA-1119459'],['GIB foundation','C-036'],['Auxiliary transformer foundation','C-032'],['Transformer cable tunnels','2050 mm tunnels · EA-1119459'],['Lighting poles & lightning mast foundations','C-047'],['Walkway around the building','C-015 · steps, ramps, sidewalk'],['Water tank foundation','C-037'],['Manholes, duct banks & trenches','C-044'],['Septic tank & soak pit','C-039']];
+$('#civg').innerHTML=CIVIL.map((c,i)=>`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Planned</span></div>`).join('');
+function section(s){document.body.dataset.sec=s;document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));if(s==='civil'){if(location.hash!=='#civil')history.replaceState(null,'','#civil')}else view(CURV==='civil'?'drawings':CURV)}
+document.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>section(b.dataset.s));
 // ---------- views & modes
-function view(v){CURV=v;setTimeout(kpis,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+function view(v){CURV=v;document.body.dataset.sec='precast';document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s==='precast'));setTimeout(kpis,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='model')init3();if(v==='drawings'&&cur)setTimeout(fit,0)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>view(b.dataset.v));
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('tyb-mode',mode)}catch(e){}refresh()});
@@ -538,7 +565,7 @@ async function exportXlsx(){if(!window.JSZip||!window.XLSX)return toast('Librari
  if(path['SUMMARY']&&zip.file(path['SUMMARY'])){const doc=P.parseFromString(await zip.file(path['SUMMARY']).async('string'),'application/xml');
   const ws=wb.Sheets['SUMMARY'];for(let r=1;r<=6;r++){const c=ws['P'+r];if(c&&(c.t==='d'||c.t==='n')){setCell(doc,r,'P',serial(tds));break}}
   // typed (non-formula) cast / delivered / installed totals in SUMMARY follow the element dates
-  const map={Columns:'Columns',Beams:'Beams',Walls:'WALL','Double Tees':'DTS',Staircase:'STAIR',HCS:'HCS','BOUNDARY WALL':'B.WALL','BOUNDARY Columns':'B.COL'};
+  const map={Columns:'Columns',Beams:'Beams',Walls:'WALL','Double Tees':'DTS',Staircase:'STAIR',HCS:'HCS',FIREWALL:'FIREWALL','BOUNDARY WALL':'B.WALL','BOUNDARY Columns':'B.COL'};
   for(let r=4;r<=20;r++){const lab=ws['B'+r]&&String(ws['B'+r].v).trim(),sh=map[lab];if(!sh)continue;const v=Object.values(D.st).filter(x=>x.sheet===sh);
    const cnt={G:v.filter(x=>isD(x.cast)).length,J:v.filter(x=>isD(x.dl)).length,M:v.filter(x=>isD(x.inst)).length};
    for(const[col,n]of Object.entries(cnt)){const c=ws[col+r];if(c&&!c.f&&typeof c.v==='number'&&c.v!==n)setCell(doc,r,col,n)}}zip.file(path['SUMMARY'],X.serializeToString(doc))}
@@ -555,7 +582,7 @@ function dstr(v){if(v==null||v==='')return null;if(v instanceof Date)return v.ge
  if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);return d?d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0'):null}
  const m=String(v).trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return String(v).trim()||null}
 // Manual page edits win over Excel: Excel only fills fields that were not set on the page
-const SUMN={Columns:'Columns',Beams:'Beams',WALL:'Walls',DTS:'Double Tees',STAIR:'Staircase',HCS:'HCS','B.WALL':'BOUNDARY WALL','B.COL':'BOUNDARY Columns'};
+const SUMN={FIREWALL:'FIREWALL',Columns:'Columns',Beams:'Beams',WALL:'Walls',DTS:'Double Tees',STAIR:'Staircase',HCS:'HCS','B.WALL':'BOUNDARY WALL','B.COL':'BOUNDARY Columns'};
 function keepManual(prev,nd){const kept=[];if(!prev||!prev.st)return kept;
  for(const[k,p]of Object.entries(prev.st)){if(!p.man)continue;const fs=Object.keys(p.man).filter(f=>p.man[f]);if(!fs.length)continue;
   let n=nd.st[k];if(!n){nd.st[k]=n={...p};continue}
@@ -593,7 +620,7 @@ $('#upl').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
 (async()=>{try{const[g,b]=await Promise.all([fetch('data/geo.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()),fetch('data/base.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json())]);G=g;D=b;}catch(e){$('#ld').textContent='Could not load data';return}
  try{const m=localStorage.getItem('tyb-mode');if(m){mode=m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m))}}catch(e){}
  try{UPLOGS=JSON.parse(localStorage.getItem('tyb-uplogs')||'[]')}catch(e){}
- refresh();openSheet(7);const h=location.hash.slice(1);view(['drawings','model','list','daily'].includes(h)?h:'drawings');
+ refresh();openSheet(7);const h=location.hash.slice(1);view(['drawings','model','list','daily'].includes(h)?h:'drawings');if(h==='civil')section('civil');
  window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['drawings','model','list','daily'].includes(h))view(h)});
  adminUI();
  try{const cur=await sb('tyb_current?id=eq.current&select=data');if(cur&&cur[0]&&cur[0].data&&cur[0].data.st&&String(cur[0].data.date)>=String(D.date)){D=cur[0].data;refresh()}}catch(e){console.warn('load current',e)}
