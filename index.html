@@ -660,6 +660,8 @@ function keepManual(prev,nd){const kept=[];if(!prev||!prev.st)return kept;
    const d=(isD(p[f])?1:0)-(isD(n[f])?1:0);if(d&&SN)rows.forEach(r=>{if(typeof r[f]==='number')r[f]+=d});n[f]=p[f]}
   n.man={...p.man}}
  return kept}
+// older uploads stored boundary-wall / firewall codes as KPC653-FAB-…​.Rxx — re-key them to the drawing codes
+function normSt(d){if(!d||!d.st)return d;for(const[k,s]of Object.entries(d.st)){if(!s||!s.code||!/TAY-(BW|GF)-/i.test(s.code))continue;const c=bwc(s.code),nk=norm(c);if(nk!==k){if(!d.st[nk])d.st[nk]=Object.assign({},s,{code:c});delete d.st[k]}}return d}
 function parseWB(wb,name){const st={};const skip=['SUMMARY','DAILY LOG'];
  for(const sn of wb.SheetNames){if(skip.includes(sn.toUpperCase().trim()))continue;const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});let cols=null;
   for(const r of rows){const a=r[0];if(typeof a==='string'&&a.trim().toUpperCase()==='ELEMENT CODE'){cols={};r.forEach((h,i)=>{h=String(h||'').toUpperCase();if(h.includes('DATE OF CASTING'))cols.cast=i;else if(h.includes('SBF'))cols.sbf=i;else if(h.includes('DELIVERY'))cols.dl=i;else if(h.includes('INSTALL'))cols.inst=i});continue}
@@ -686,14 +688,14 @@ $('#upl').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
   catch(err){msg+=' · NOT saved (sign in as admin)'}
   toast(msg)}catch(err){toast('Could not read file: '+err.message)}e.target.value=''});
 // ---------- boot
-(async()=>{try{const[g,b]=await Promise.all([fetch('data/geo.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()),fetch('data/base.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json())]);G=g;D=b;}catch(e){$('#ld').textContent='Could not load data';return}
+(async()=>{try{const[g,b]=await Promise.all([fetch('data/geo.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()),fetch('data/base.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json())]);G=g;D=normSt(b);}catch(e){$('#ld').textContent='Could not load data';return}
  try{const m=localStorage.getItem('tyb-mode');if(m){mode=m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m))}}catch(e){}
  try{UPLOGS=JSON.parse(localStorage.getItem('tyb-uplogs')||'[]')}catch(e){}
  refresh();openSheet(7);const h=location.hash.slice(1);view(['drawings','model','list','daily'].includes(h)?h:'drawings');if(h==='civil'||h.startsWith('civil-')){section('civil');const v=h.slice(6);if(['drawings','model','clist'].includes(v))view(v)}
  
  adminUI();
  try{const c=await sb('tyb_civil?id=eq.current&select=data');if(c&&c[0]&&c[0].data&&c[0].data.st){CIV=c[0].data;refresh()}}catch(e){console.warn('load civil',e)}
- try{const cur=await sb('tyb_current?id=eq.current&select=data');if(cur&&cur[0]&&cur[0].data&&cur[0].data.st&&String(cur[0].data.date)>=String(D.date)){D=cur[0].data;refresh()}}catch(e){console.warn('load current',e)}
+ try{const cur=await sb('tyb_current?id=eq.current&select=data');if(cur&&cur[0]&&cur[0].data&&cur[0].data.st&&String(cur[0].data.date)>=String(D.date)){D=normSt(cur[0].data);refresh()}}catch(e){console.warn('load current',e)}
  try{const ups=await sb('tyb_uploads?select=entry&order=uploaded_at.asc');if(ups&&ups.length){const m={};for(const u of [...ups.map(x=>x.entry),...UPLOGS])m[u.date+'|'+u.at]=u;UPLOGS=Object.values(m).sort((a,b)=>a.at<b.at?-1:1);daily()}}catch(e){console.warn('load uploads',e)}})();
 }
 </script>
