@@ -134,7 +134,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
     <h1>Taybah 115/13.8 kV Substation — Precast Tracker</h1>
     <div class="sub">KPC-653 · Drawings EA-1119524 IFC (29-09-2026 · TR-0083) · <span id="rdate">…</span> · <span id="srcname"></span></div>
   </div>
-  <div class="kpis" id="kpis"></div>
+  <div class="kpis" id="kpis"></div><div id="kpif" class="sub" style="font-size:12px;text-align:right;margin-top:-2px"></div>
 </header>
 <nav>
   <button class="tab" role="tab" data-v="drawings" aria-selected="true">Drawings</button>
@@ -247,9 +247,20 @@ function legend(){const L=mode==='day'?[['ca','Cast on '+(DAY||'')],['dl','Deliv
  $('#legend').innerHTML=L.map(([c,t])=>`<span style="--c:${CV[c]}">${t}</span>`).join('')}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4500)}
 // ---------- KPIs
-function kpis(){let T=D.summ.find(r=>/TOTAL/i.test(r.n));if(!T||!T.tot){const v=Object.values(D.st);T={tot:v.length,cast:v.filter(x=>isD(x.cast)).length,dl:v.filter(x=>isD(x.dl)).length,inst:v.filter(x=>isD(x.inst)).length}}
+let CURV='drawings';
+const kt=k=>{const t=typeOf(k);return t==='wall'&&/W15/i.test(k)?'iwall':t};
+const KLAB={col:'Columns',sw:'Shear walls',wall:'External walls',iwall:'Internal walls',beam:'Beams',hcs:'HCS slabs',dt:'Double Tee',stair:'Stairs'};
+function kpiFilter(){
+ if(CURV==='model'){const cs=[...$('#m3ctl').querySelectorAll('[data-t]')],on=cs.filter(c=>c.checked).map(c=>c.dataset.t);
+  if(on.length&&on.length<cs.length)return{set:new Set(on),label:on.map(t=>KLAB[t]||t).join(' + ')}}
+ if(CURV==='list'){const ft=$('#ft').value;if(ft)return{set:new Set(ft==='wall'?['wall','iwall']:[ft]),label:TN[ft]||ft}}
+ return null}
+function kpis(){const F=kpiFilter();let T=D.summ.find(r=>/TOTAL/i.test(r.n));const cnt=v=>({tot:v.length,cast:v.filter(x=>isD(x.cast)).length,dl:v.filter(x=>isD(x.dl)).length,inst:v.filter(x=>isD(x.inst)).length});
+ if(F)T=cnt(Object.entries(D.st).filter(([k])=>F.set.has(kt(k))).map(e=>e[1]));
+ else if(!T||!T.tot)T=cnt(Object.values(D.st));
  const k=(lab,v,t,c)=>`<div class="kpi"><b>${v} <small style="font-size:13px;color:var(--mute)">/ ${t}</small></b><span>${lab} · ${t?Math.round(v/t*100):0}%</span><i><em style="width:${t?v/t*100:0}%;background:${c}"></em></i></div>`;
  $('#kpis').innerHTML=k('Cast',T.cast,T.tot,'var(--ca)')+k('Delivered',T.dl,T.tot,'var(--dl)')+k('Installed',T.inst,T.tot,'var(--in)');
+ $('#kpif').textContent=F?'Showing: '+F.label:'All elements';
  $('#rdate').innerHTML='Report of <bdi dir="ltr">'+esc(D.date)+'</bdi>';$('#srcname').textContent=D.src||''}
 // ---------- sheets
 function sheetStats(p){let t=0,d=0;for(const[k,e]of Object.entries(G.els))if(e.m.some(m=>m.p===p)){t++;const c=col(k);if(mode==='day'?c!=='none':c==='in')d++}return[t,d]}
@@ -299,6 +310,7 @@ function list(){const q=norm($('#q').value),ft=$('#ft').value,fs=$('#fs').value,
  $('#tb').innerHTML=rows.slice(0,600).map(k=>{const s=D.st[k],st=stOf(k);n++;return `<tr data-k="${esc(k)}"><td class="code">${esc(s.code)}</td><td>${TN[typeOf(k)]}</td><td><span class="dot" style="background:${CV[st]}"></span>${SC[st]}</td><td>${esc(s.dwg||'')}</td><td>${esc(s.cast||'')}</td><td>${esc(s.dl||'')}</td><td>${esc(s.inst||'')}</td><td>${esc(s.rem||'')}</td></tr>`}).join('');
  $('#cnt').textContent=rows.length+' elements'}
 ['#q','#ft','#fs','#fd'].forEach(s=>$(s).addEventListener('input',list));
+$('#ft').addEventListener('input',()=>kpis());
 $('#tb').addEventListener('click',e=>{const r=e.target.closest('tr');if(r)select(r.dataset.k)});
 function sums(){let rows=D.summ.filter(r=>!/TOTAL/i.test(r.n)&&r.tot);if(!rows.length){const m={};for(const x of Object.values(D.st)){const r=m[x.sheet]=m[x.sheet]||{n:x.sheet,tot:0,cast:0,dl:0,inst:0};r.tot++;if(isD(x.cast))r.cast++;if(isD(x.dl))r.dl++;if(isD(x.inst))r.inst++}rows=Object.values(m)}
  const bar=r=>{const t=r.tot||1;const c=Math.max(0,(r.cast||0)-(r.dl||0)),d=Math.max(0,(r.dl||0)-(r.inst||0));return `<div class="stk"><em style="width:${(r.inst||0)/t*100}%;background:var(--in)"></em><em style="width:${d/t*100}%;background:var(--dl)"></em><em style="width:${c/t*100}%;background:var(--ca)"></em></div>`};
@@ -361,7 +373,7 @@ function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(i
  const rs=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()};const ro3=new ResizeObserver(rs);ro3.observe(box);
  (function loop(){requestAnimationFrame(loop);step();if(box.offsetParent)R.render(S,C)})();
  T3={meshes,W};$('#ld3').style.display='none';
- $('#m3ctl').addEventListener('input',paint3);paint3()}
+ $('#m3ctl').addEventListener('input',()=>{paint3();kpis()});paint3()}
 function inFloor(u,f){if(f==='all')return true;if(u.t==='col')return true;const F=FLOORS[+f],lo=f==='0'?-4:F.z-0.45,hi=f==='2'?99:FLOORS[+f+1].z-0.01;return u.top>lo+0.3&&u.bot<hi}
 function paint3(){if(!T3)return;const on={};$('#m3ctl').querySelectorAll('[data-t]').forEach(c=>on[c.dataset.t]=c.checked);const gh=$('#ghost').checked,cut=+$('#cut').value,fl=$('#flr').value;
  for(const m of T3.meshes){const u=m.userData,k=u.k,c=col(k);const pend=c==='nc'||c==='x'||c==='none';const sw=u.t==='sw';
@@ -369,7 +381,7 @@ function paint3(){if(!T3)return;const on={};$('#m3ctl').querySelectorAll('[data-
   m.material.color.set(sw?shade(HEX[c],.6):HEX[c]);m.material.opacity=k===sel?1:pend?(sw?.45:.28):.92;
   m.children[0].material.color.set(k===sel?0x000000:sw?0x1a1a1a:0x333333);m.children[0].material.opacity=k===sel?1:sw?.8:.35}}
 // ---------- views & modes
-function view(v){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+function view(v){CURV=v;setTimeout(kpis,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='model')init3();if(v==='drawings'&&cur)setTimeout(fit,0)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>view(b.dataset.v));
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('tyb-mode',mode)}catch(e){}refresh()});
