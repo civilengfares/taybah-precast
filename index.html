@@ -202,6 +202,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
         <label><input type="checkbox" data-g="gib" checked> GIB foundations</label>
         <label><input type="checkbox" data-g="aux" checked> Aux transformer foundations</label>
         <label><input type="checkbox" data-g="lm" checked> Lightning mast foundations</label>
+        <label><input type="checkbox" data-g="sw" checked> Sidewalks &amp; loading platform</label>
         <b style="margin-top:4px">Parts</b>
         <label><input type="checkbox" data-c="cf" checked> Footings / rafts</label>
         <label><input type="checkbox" data-c="cs" checked> Walls (stem, pit, tunnel)</label>
@@ -303,7 +304,7 @@ let CIV={st:{}};const SEC=()=>document.body.dataset.sec==='civil'?'civil':'preca
 CST.forEach(([f,n,c],i)=>{HEX['c'+(i+1)]=c;CV['c'+(i+1)]=c});HEX.c0='#d9412b';CV.c0='#d9412b';
 const civLvl=k=>{const s=CIV.st[k]||{};let l=0;CST.forEach(([f],i)=>{if(isD(s[f]))l=i+1});return l};
 const SIDEN={N:'North',W:'West',S:'South',E:'East'};
-const CGRP=k=>{const t=G.els[k].t;return t==='ctr'||t==='ctu'?'tr':t==='cfw'?'fwf':t==='cgib'?'gib':t==='caux'?'aux':t==='clm'?'lm':'bwf'};const CGN={bwf:'Boundary wall foundation',tr:'Power transformer foundations & tunnels',fwf:'Firewall foundations',gib:'GIB foundations',aux:'Auxiliary transformer foundations',lm:'Lightning mast foundations'};
+const CGRP=k=>{const t=G.els[k].t;return t==='ctr'||t==='ctu'?'tr':t==='cfw'?'fwf':t==='cgib'?'gib':t==='caux'?'aux':t==='clm'?'lm':t==='csw'?'sw':'bwf'};const CGN={bwf:'Boundary wall foundation',tr:'Power transformer foundations & tunnels',fwf:'Firewall foundations',gib:'GIB foundations',aux:'Auxiliary transformer foundations',lm:'Lightning mast foundations',sw:'Sidewalks, ramps & loading platform'};
 const m3=v=>(v||0).toFixed(2)+' m³';
 // colour per mode
 function col(k){if(isCiv(k))return 'c'+civLvl(k);if(mode==='day'){const s=D.st[k];if(!s)return 'none';if(s.inst===DAY)return 'in';if(s.dl===DAY)return 'dl';if(s.cast===DAY)return 'ca';return 'none'}
@@ -492,7 +493,7 @@ function paint3(){if(!T3)return;const CIVS=SEC()==='civil',gnd=$('#c3gnd').check
   m.children[0].material.color.set(k===sel?0x000000:sw?0x1a1a1a:0x333333);m.children[0].material.opacity=k===sel?1:sw?.8:.35}}
 // ---------- work-package sections (Precast / Concrete Works)
 const CIVIL=[['Boundary wall foundation','C-035 · grade beam / retaining wall'],['Power transformer foundations','C-027 · incl. steel gratings'],['Firewall foundations','C-034 · EA-1119459'],['GIB foundation','C-036'],['Auxiliary transformer foundation','C-032'],['Transformer cable tunnels','2050 mm tunnels · EA-1119459'],['Lighting poles & lightning mast foundations','C-047'],['Walkway around the building','C-015 · steps, ramps, sidewalk'],['Water tank foundation','C-037'],['Manholes, duct banks & trenches','C-044'],['Septic tank & soak pit','C-039']];
-function civg(){const cnt=g=>{if(!G)return'';const a=Object.keys(G.els).filter(isCiv).filter(k=>CGRP(k)===g);return `${a.filter(k=>civLvl(k)>=4).length} / ${a.length} poured`};const ACT={0:['bwf',41,'EA-1119454 Rev B'],1:['tr',45,'EA-1119450 IFC'],2:['fwf',49,'EA-1119459 Rev D'],3:['gib',50,'EA-1119451 Rev B'],4:['aux',53,'EA-1119448 Rev B'],6:['lm',56,'EA-1119453 Rev B']};
+function civg(){const cnt=g=>{if(!G)return'';const a=Object.keys(G.els).filter(isCiv).filter(k=>CGRP(k)===g);return `${a.filter(k=>civLvl(k)>=4).length} / ${a.length} poured`};const ACT={0:['bwf',41,'EA-1119454 Rev B'],1:['tr',45,'EA-1119450 IFC'],2:['fwf',49,'EA-1119459 Rev D'],3:['gib',50,'EA-1119451 Rev B'],4:['aux',53,'EA-1119448 Rev B'],6:['lm',56,'EA-1119453 Rev B'],7:['sw',59,'EA-1119446 Rev C']};
  $('#civg').innerHTML=CIVIL.map((c,i)=>ACT[i]?`<div class="card act" data-op="${ACT[i][1]}"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])} · ${ACT[i][2]}</small><br><span class="st">Active — ${cnt(ACT[i][0])}</span></div>`:i===5?`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Included in item 2</span></div>`:i===0?`<div class="card act" id="civ1"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])} · EA-1119454 Rev B</small><br><span class="st">Active — ${G?Object.keys(G.els).filter(isCiv).filter(k=>civLvl(k)>=4).length:0} / ${G?Object.keys(G.els).filter(isCiv).length:0} poured</span></div>`:`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Planned</span></div>`).join('');$('#civg').querySelectorAll('[data-op]').forEach(a=>a.onclick=()=>{view('drawings');openSheet(+a.dataset.op)})}civg();
 function section(s){document.body.dataset.sec=s;document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));$('#det').classList.remove('on');sel=null;const f=G&&G.sheets.find(x=>(x.pkg||'precast')===s);if(f)openSheet(f.p);view(s==='civil'?'civil':'drawings');refresh()}
 document.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>section(b.dataset.s));
