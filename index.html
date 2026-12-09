@@ -487,7 +487,9 @@ const colL=n=>{let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m
 const serial=d=>{const[y,m,dd]=d.split('-').map(Number);return(Date.UTC(y,m-1,dd)-Date.UTC(1899,11,30))/86400000};
 async function exportXlsx(){if(!window.JSZip||!window.XLSX)return toast('Libraries still loading, try again in a few seconds');
  let tpl;try{const r=await sb('tyb_files?id=eq.template&select=name,b64',{auth:true});tpl=r&&r[0]}catch(e){return toast('Sign in as admin to export')}
- if(!tpl)return toast('Upload the latest daily report Excel once, then export works from it');
+ if(!tpl){const f=await new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xlsm';i.onchange=()=>res(i.files[0]);toast('Choose the latest daily report Excel to use as the export base');i.click()});
+  if(!f)return;tpl={name:f.name,b64:b64(await f.arrayBuffer())};
+  try{await sb('tyb_files',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'template',name:f.name,b64:tpl.b64,updated_at:new Date().toISOString()})})}catch(e){}}
  const bytes=unb64(tpl.b64),wb=XLSX.read(bytes,{cellDates:true});
  // locate each element's row and date columns in the template
  const locs={};for(const sn of wb.SheetNames){const ws=wb.Sheets[sn];if(!ws['!ref'])continue;const R=XLSX.utils.decode_range(ws['!ref']);const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});let cols=null;
