@@ -142,6 +142,8 @@ body[data-sec=civil] .tab[data-sec=precast],body[data-sec=civil] .mode,body[data
 #m3.fs{position:fixed;inset:0;z-index:60}
 #m3fs{position:absolute;top:10px;inset-inline-end:10px;z-index:3;font-size:15px;background:var(--panel)}
 html,body{height:100dvh}main{min-height:0;overflow:hidden}
+.m3tog{font:inherit;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;padding:2px 0;cursor:pointer;color:inherit}
+.m3ctl.min{padding:6px 10px;max-width:none}.m3ctl.min #m3body{display:none!important}.m3ctl.min .m3tog span{transform:rotate(-90deg)}.m3tog span{display:inline-block;transition:transform .15s}
 </style>
 </head>
 <body>
@@ -191,7 +193,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
   </section>
   <section class="view" id="v-model">
     <div id="m3"><button class="btn" id="m3fs" type="button" title="Full screen 3D (Esc to exit)">⛶ Full screen</button>
-      <div class="m3ctl" id="m3ctl">
+      <div class="m3ctl" id="m3ctl"><button type="button" id="m3tog" class="m3tog" aria-expanded="true" title="Show / hide the layers panel">☰ Layers <span>▾</span></button><div id="m3body" style="display:grid;gap:6px">
         <div id="m3civ" style="display:grid;gap:6px">
         <b>Concrete works</b>
         <label><input type="checkbox" data-g="bwf" checked> Boundary wall foundation</label>
@@ -227,7 +229,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
         <label>Floor <select id="flr"><option value="all">Whole building</option><option value="0">Ground (L1–L2)</option><option value="1">First (L3–L4)</option><option value="2">Roof (L5)</option></select></label>
         <label>Cut height <input type="range" id="cut" min="1" max="16" value="16" step="0.5" style="flex:1"></label>
         <button class="btn" id="walk" type="button">🚶 Walk inside the floor</button>
-      </div>
+      </div></div>
       <div class="walkpad" id="walkpad" hidden>
         <div class="wp-row"><button data-mv="tl" aria-label="Turn left">⟲</button><button data-mv="f" aria-label="Forward">▲</button><button data-mv="tr" aria-label="Turn right">⟳</button></div>
         <div class="wp-row"><button data-mv="l" aria-label="Left">◀</button><button data-mv="b" aria-label="Back">▼</button><button data-mv="r" aria-label="Right">▶</button></div>
@@ -492,6 +494,9 @@ function civg(){const cnt=g=>{if(!G)return'';const a=Object.keys(G.els).filter(i
  $('#civg').innerHTML=CIVIL.map((c,i)=>ACT[i]?`<div class="card act" data-op="${ACT[i][1]}"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])} · ${ACT[i][2]}</small><br><span class="st">Active — ${cnt(ACT[i][0])}</span></div>`:i===5?`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Included in item 2</span></div>`:i===0?`<div class="card act" id="civ1"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])} · EA-1119454 Rev B</small><br><span class="st">Active — ${G?Object.keys(G.els).filter(isCiv).filter(k=>civLvl(k)>=4).length:0} / ${G?Object.keys(G.els).filter(isCiv).length:0} poured</span></div>`:`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Planned</span></div>`).join('');$('#civg').querySelectorAll('[data-op]').forEach(a=>a.onclick=()=>{view('drawings');openSheet(+a.dataset.op)})}civg();
 function section(s){document.body.dataset.sec=s;document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));$('#det').classList.remove('on');sel=null;const f=G&&G.sheets.find(x=>(x.pkg||'precast')===s);if(f)openSheet(f.p);view(s==='civil'?'civil':'drawings');refresh()}
 document.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>section(b.dataset.s));
+{const set=m=>{$('#m3ctl').classList.toggle('min',m);$('#m3tog').setAttribute('aria-expanded',String(!m));try{localStorage.setItem('tyb-m3min',m?'1':'')}catch(e){}};
+ try{if(localStorage.getItem('tyb-m3min'))set(true)}catch(e){}
+ $('#m3tog').onclick=()=>set(!$('#m3ctl').classList.contains('min'))}
 $('#m3fs').onclick=()=>{const b=$('#m3');b.classList.toggle('fs');$('#m3fs').textContent=b.classList.contains('fs')?'✕ Exit full screen':'⛶ Full screen'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#m3').classList.contains('fs'))$('#m3fs').click()});
 // ---------- views & modes
