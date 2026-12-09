@@ -129,8 +129,11 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
 .sect{display:flex;gap:8px;padding:8px max(2vw,12px) 0;background:var(--panel)}
 .sbtn{font:inherit;font-size:16px;font-weight:600;padding:9px 18px;border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;background:transparent;color:var(--mute);cursor:pointer}
 .sbtn[aria-selected=true]{background:var(--acc);color:var(--panel);border-color:var(--acc)}
-body[data-sec=civil] nav,body[data-sec=civil] #kpis,body[data-sec=civil] #kpif{display:none}
-body[data-sec=civil] main>.view{display:none}body[data-sec=civil] main>#v-civil{display:block;overflow:auto}
+body[data-sec=civil] .tab[data-sec=precast],body[data-sec=civil] .mode,body[data-sec=civil] #uplbtn,body[data-sec=civil] #m3pre,body:not([data-sec=civil]) .tab[data-sec=civil],body:not([data-sec=civil]) #m3civ{display:none!important}
+#v-civil.on,#v-clist.on{display:block;overflow:auto}
+.civg .card.act{border-color:var(--acc);cursor:pointer}.civg .card.act .st{background:var(--acc);color:var(--panel)}
+#clist{padding:16px max(2vw,12px)}#clist table{border-collapse:collapse;width:100%;font-size:14px}#clist th,#clist td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;white-space:nowrap}#clist tr[data-k]{cursor:pointer}#clist tr[data-k]:hover{background:var(--bg)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:14px}.cgrid .card{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .civ{max-width:1100px;margin:0 auto;padding:20px max(2vw,12px)}.civ h2{margin:0 0 4px}
 .civg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:16px}
 .civg .card{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
@@ -154,10 +157,12 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
   <button class="sbtn" data-s="civil" aria-selected="false">🧱 Concrete Works</button>
 </div>
 <nav>
+  <button class="tab" role="tab" data-v="civil" data-sec="civil" aria-selected="false">Overview</button>
   <button class="tab" role="tab" data-v="drawings" aria-selected="true">Drawings</button>
   <button class="tab" role="tab" data-v="model" aria-selected="false">3D Model</button>
-  <button class="tab" role="tab" data-v="list" aria-selected="false">Register & Summary</button>
-  <button class="tab" role="tab" data-v="daily" aria-selected="false">Daily Report</button>
+  <button class="tab" role="tab" data-v="list" data-sec="precast" aria-selected="false">Register & Summary</button>
+  <button class="tab" role="tab" data-v="clist" data-sec="civil" aria-selected="false">Register</button>
+  <button class="tab" role="tab" data-v="daily" data-sec="precast" aria-selected="false">Daily Report</button>
   <span class="sep"></span>
   <button class="mode" data-m="prod" aria-pressed="true">Production</button>
   <button class="mode" data-m="inst" aria-pressed="false">Installation</button>
@@ -187,6 +192,17 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
   <section class="view" id="v-model">
     <div id="m3"><button class="btn" id="m3fs" type="button" title="Full screen 3D (Esc to exit)">⛶ Full screen</button>
       <div class="m3ctl" id="m3ctl">
+        <div id="m3civ" style="display:grid;gap:6px">
+        <b>Boundary wall foundation</b>
+        <label><input type="checkbox" data-c="cf" checked> Footings</label>
+        <label><input type="checkbox" data-c="cs" checked> Retaining wall (stem)</label>
+        <label><input type="checkbox" data-c="cp" checked> Column pedestals</label>
+        <label><input type="checkbox" data-c="cb" checked> Blinding (lean concrete)</label>
+        <label><input type="checkbox" data-c="cg" checked> Gate columns</label>
+        <label><input type="checkbox" id="c3pre" checked> Show precast (faded)</label>
+        <label><input type="checkbox" id="c3gnd"> Show ground &amp; asphalt</label>
+        </div>
+        <div id="m3pre" style="display:grid;gap:6px">
         <b>Show</b>
         <label><input type="checkbox" data-t="col" checked> Columns</label>
         <label><input type="checkbox" data-t="sw" checked> Shear walls (SW) <i class="sw-sw"></i></label>
@@ -201,6 +217,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
         <label><input type="checkbox" data-t="bw" checked> Precast panels</label>
         <label><input type="checkbox" data-t="bcol" checked> Columns &amp; gates</label>
         <label><input type="checkbox" id="asph" checked> Outside asphalt levels</label>
+        </div>
         <label><input type="checkbox" id="ghost"> Hide not-done</label>
         <label>Floor <select id="flr"><option value="all">Whole building</option><option value="0">Ground (L1–L2)</option><option value="1">First (L3–L4)</option><option value="2">Roof (L5)</option></select></label>
         <label>Cut height <input type="range" id="cut" min="1" max="16" value="16" step="0.5" style="flex:1"></label>
@@ -215,6 +232,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
       <div class="m3note" id="m3note">Approximate model generated from code positions on the drawings and schedule dimensions — for visual tracking only. Drag to rotate, wheel to zoom, right-click to pan. Shear walls use a darker shade of the status colour.</div>
     </div>
   </section>
+  <section class="view" id="v-clist"><div id="clist"><div class="cgrid" id="csum"></div><div class="scroll"><table><thead><tr><th>Element</th><th>Side</th><th>Description</th><th>Stage</th><th>Excavation</th><th>Blinding</th><th>Rebar &amp; formwork</th><th>Poured</th><th>Waterproofing</th><th>Backfill</th></tr></thead><tbody id="ctb"></tbody></table></div></div></section>
   <section class="view" id="v-list">
     <div id="list">
       <div class="grid2" id="sumcards"></div>
@@ -270,12 +288,18 @@ let G=null,D=null,mode='prod',cur=null,sel=null,db=null;
 const bwc=a=>{a=String(a).trim();return /TAY-(BW|GF)-/i.test(a)?a.replace(/^KPC653-FAB-/i,'').replace(/\.R[0-9A-Z]+$/i,''):a};
 const norm=k=>String(k).toUpperCase().replace(/[^A-Z0-9]/g,'').replace('W15GS','W15S').replace('W10GS','W10S').replace('W10S','W15S');
 const stOf=k=>{const s=D.st[k];if(!s)return 'x';if(s.inst)return 'in';if(s.dl)return 'dl';if(s.cast)return 'ca';return 'nc'};
+// ---------- concrete works (civil) state
+const CST=[['exc','Excavation','#a0703c'],['bln','Blinding','#8a94a6'],['reb','Rebar & formwork','#e9a100'],['pour','Concrete poured','#2f6fd6'],['wp','Waterproofing','#7a4fc9'],['bf','Backfilled','#1e9e58']];
+let CIV={st:{}};const SEC=()=>document.body.dataset.sec==='civil'?'civil':'precast';const isCiv=k=>!!(G&&G.els[k]&&G.els[k].pkg==='civil');
+CST.forEach(([f,n,c],i)=>{HEX['c'+(i+1)]=c;CV['c'+(i+1)]=c});HEX.c0='#d9412b';CV.c0='#d9412b';
+const civLvl=k=>{const s=CIV.st[k]||{};let l=0;CST.forEach(([f],i)=>{if(isD(s[f]))l=i+1});return l};
+const SIDEN={N:'North',W:'West',S:'South',E:'East'};
 // colour per mode
-function col(k){if(mode==='day'){const s=D.st[k];if(!s)return 'none';if(s.inst===DAY)return 'in';if(s.dl===DAY)return 'dl';if(s.cast===DAY)return 'ca';return 'none'}
+function col(k){if(isCiv(k))return 'c'+civLvl(k);if(mode==='day'){const s=D.st[k];if(!s)return 'none';if(s.inst===DAY)return 'in';if(s.dl===DAY)return 'dl';if(s.cast===DAY)return 'ca';return 'none'}
  const s=stOf(k);if(s==='x')return 'x';
  if(mode==='prod')return s==='nc'?'nc':'in';
  if(mode==='inst')return s==='in'?'in':s==='dl'?'dl':'nc';return s}
-function legend(){const L=mode==='day'?[['ca','Cast on '+(DAY||'')],['dl','Delivered on '+(DAY||'')],['in','Installed on '+(DAY||'')],['none','No activity that day']]:mode==='prod'?[['in','Cast'],['nc','Remaining (not cast)'],['x','Not in report']]:mode==='inst'?[['in','Installed'],['dl','On site — not installed'],['nc','Not delivered'],['x','Not in report']]:[['nc','Not cast'],['ca','Cast at factory'],['dl','Delivered to site'],['in','Installed'],['x','Not in report']];
+function legend(){if(SEC()==='civil'){$('#legend').innerHTML=[['c0','Not started'],...CST.map(([f,n],i)=>['c'+(i+1),n])].map(([c,t])=>`<span style="--c:${CV[c]}">${t}</span>`).join('');return}const L=mode==='day'?[['ca','Cast on '+(DAY||'')],['dl','Delivered on '+(DAY||'')],['in','Installed on '+(DAY||'')],['none','No activity that day']]:mode==='prod'?[['in','Cast'],['nc','Remaining (not cast)'],['x','Not in report']]:mode==='inst'?[['in','Installed'],['dl','On site — not installed'],['nc','Not delivered'],['x','Not in report']]:[['nc','Not cast'],['ca','Cast at factory'],['dl','Delivered to site'],['in','Installed'],['x','Not in report']];
  $('#legend').innerHTML=L.map(([c,t])=>`<span style="--c:${CV[c]}">${t}</span>`).join('')}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4500)}
 // ---------- KPIs
@@ -287,7 +311,9 @@ function kpiFilter(){
   if(on.length&&on.length<cs.length)return{set:new Set(on),label:on.map(t=>KLAB[t]||t).join(' + ')}}
  if(CURV==='list'){const ft=$('#ft').value;if(ft)return{set:new Set(ft==='wall'?['wall','iwall','sw']:[ft]),label:ft==='wall'?'Walls (incl. shear walls, as in the report)':(TN[ft]||ft)}}
  return null}
-function kpis(){const F=kpiFilter();let T=D.summ.find(r=>/TOTAL/i.test(r.n));const cnt=v=>({tot:v.length,cast:v.filter(x=>isD(x.cast)).length,dl:v.filter(x=>isD(x.dl)).length,inst:v.filter(x=>isD(x.inst)).length});
+function kpis(){if(SEC()==='civil'){const ks=Object.keys(G.els).filter(isCiv),n=ks.length,c=l=>ks.filter(k=>civLvl(k)>=l).length;const k=(lab,v,t,cl)=>`<div class="kpi"><b>${v} <small style="font-size:13px;color:var(--mute)">/ ${t}</small></b><span>${lab} · ${t?Math.round(v/t*100):0}%</span><i><em style="width:${t?v/t*100:0}%;background:${cl}"></em></i></div>`;
+  $('#kpis').innerHTML=k('Excavated',c(1),n,CST[0][2])+k('Poured',c(4),n,CST[3][2])+k('Backfilled',c(6),n,CST[5][2]);$('#kpif').textContent='Concrete works · boundary wall foundation';return}
+ const F=kpiFilter();let T=D.summ.find(r=>/TOTAL/i.test(r.n));const cnt=v=>({tot:v.length,cast:v.filter(x=>isD(x.cast)).length,dl:v.filter(x=>isD(x.dl)).length,inst:v.filter(x=>isD(x.inst)).length});
  if(F){const S=F.set,row=n=>(D.summ||[]).find(r=>r.n===n&&r.tot),add=(a,b)=>({tot:a.tot+b.tot,cast:a.cast+(b.cast||0),dl:a.dl+(b.dl||0),inst:a.inst+(b.inst||0)});
   let acc={tot:0,cast:0,dl:0,inst:0};const left=new Set(S);
   // whole report categories → use the report's own SUMMARY figures so they match the Excel exactly
@@ -303,8 +329,8 @@ function kpis(){const F=kpiFilter();let T=D.summ.find(r=>/TOTAL/i.test(r.n));con
  $('#kpif').textContent=F?'Showing: '+F.label:'All elements';
  $('#rdate').innerHTML='Report of <bdi dir="ltr">'+esc(D.date)+'</bdi>';$('#srcname').textContent=D.src||''}
 // ---------- sheets
-function sheetStats(p){let t=0,d=0;for(const[k,e]of Object.entries(G.els))if(e.m.some(m=>m.p===p)){t++;const c=col(k);if(mode==='day'?c!=='none':c==='in')d++}return[t,d]}
-function sheetList(){$('#sheets').innerHTML=G.sheets.map(s=>{const[t,d]=sheetStats(s.p);return `<button class="sh" data-p="${s.p}" aria-current="${cur&&cur.p===s.p}">${esc(s.name)}<small>${d} / ${t} ${mode==='prod'?'cast':mode==='day'?'with activity that day':'installed'}</small><span class="bar"><em style="width:${t?d/t*100:0}%;background:var(--in)"></em></span></button>`}).join('')}
+function sheetStats(p){let t=0,d=0;for(const[k,e]of Object.entries(G.els))if(e.m.some(m=>m.p===p)){t++;if(isCiv(k)){if(civLvl(k)>=4)d++;continue}const c=col(k);if(mode==='day'?c!=='none':c==='in')d++}return[t,d]}
+function sheetList(){$('#sheets').innerHTML=G.sheets.filter(s=>(s.pkg||'precast')===SEC()).map(s=>{const[t,d]=sheetStats(s.p);return `<button class="sh" data-p="${s.p}" aria-current="${cur&&cur.p===s.p}">${esc(s.name)}<small>${d} / ${t} ${SEC()==='civil'?'poured':mode==='prod'?'cast':mode==='day'?'with activity that day':'installed'}</small><span class="bar"><em style="width:${t?d/t*100:0}%;background:var(--in)"></em></span></button>`}).join('')}
 let Z={s:1,x:0,y:0};
 function apply(){$('#paper').style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`}
 function fit(){if(!cur)return;const st=$('#stage');const s=Math.min(st.clientWidth/cur.w,st.clientHeight/cur.h);Z={s,x:(st.clientWidth-cur.w*s)/2,y:(st.clientHeight-cur.h*s)/2};apply()}
@@ -331,7 +357,21 @@ function focusOn(k){const e=G.els[k];const m=e&&e.m.find(m=>m.p===cur.p);if(!m){
  function hover(e){const t=e.target.dataset&&e.target.dataset.k;const tip=$('#tip');if(t){const g=G.els[t];tip.textContent=(g?g.c:t)+' — '+SC[stOf(t)];tip.style.display='block';tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY+12+'px'}else tip.style.display='none'}
  window.addEventListener('resize',()=>{if($('#v-drawings').classList.contains('on'))fit()})}
 // ---------- details
-function select(k){sel=k;const e=G.els[k]||{c:(D.st[k]||{}).code||k,t:'other',m:[],s:[]};const s=D.st[k]||{};const st=stOf(k);
+function selectCiv(k){sel=k;const e=G.els[k],s=CIV.st[k]||{},l=civLvl(k);const sh=[...new Set(e.m.map(m=>m.p))].map(p=>G.sheets.find(x=>x.p===p)).filter(Boolean);
+ $('#det').innerHTML=`<button class="x" aria-label="Close" id="dx">×</button><h3 class="code">${esc(e.c)}</h3><span class="pill" style="background:${CV['c'+l]}">${l?CST[l-1][1]:'Not started'}</span>
+ <dl><dt>Side</dt><dd>${esc(SIDEN[e.side]||'')}</dd>${(e.s||[]).map(x=>`<dt></dt><dd>${esc(x)}</dd>`).join('')}${CST.map(([f,n])=>`<dt>${n}</dt><dd dir="ltr">${esc(s[f]||'—')}</dd>`).join('')}</dl>
+ ${sh.length?`<div class="sub">Appears on:</div><div class="chips">${sh.map(x=>`<button class="chip" data-p="${x.p}">${esc(x.name)}</button>`).join('')}</div>`:''}`;
+ if(SESSION){$('#det').insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:12px"><h4 style="margin:0 0 6px">Update stages (admin)</h4>${CST.map(([f,n])=>`<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">${n}<input type="date" data-cf="${f}" value="${esc(s[f]||'')}" style="font-size:15px;padding:4px"></label>`).join('')}<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn" id="csave">Save</button></div></div>`);$('#csave').onclick=()=>saveCiv(k)}
+ $('#det').classList.add('on');$('#dx').onclick=()=>{$('#det').classList.remove('on');sel=null;drawOv();paint3()};
+ $('#det').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{view('drawings');openSheet(+b.dataset.p,k)});drawOv();paint3()}
+async function saveCiv(k){const nv={};$('#det').querySelectorAll('[data-cf]').forEach(i=>{if(i.value)nv[i.dataset.cf]=i.value});const old=CIV.st[k];CIV.st[k]=nv;
+ try{await sb('tyb_civil',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'current',data:CIV,updated_at:new Date().toISOString()})});toast('Saved '+G.els[k].c);refresh();selectCiv(k)}
+ catch(e){if(old)CIV.st[k]=old;else delete CIV.st[k];toast('Not saved — sign in as admin')}}
+function clist(){const ks=Object.keys(G.els).filter(isCiv).sort((a,b)=>('NWSE'.indexOf(G.els[a].side)-'NWSE'.indexOf(G.els[b].side))||a.localeCompare(b));
+ $('#ctb').innerHTML=ks.map(k=>{const e=G.els[k],s=CIV.st[k]||{},l=civLvl(k);return `<tr data-k="${k}"><td class="code">${esc(e.c)}</td><td>${SIDEN[e.side]}</td><td>${esc((e.s||[])[0]||'')}</td><td><span class="dot" style="background:${CV['c'+l]}"></span>${l?CST[l-1][1]:'Not started'}</td>${CST.map(([f])=>`<td dir="ltr">${esc(s[f]||'')}</td>`).join('')}</tr>`}).join('');
+ $('#csum').innerHTML=['N','W','S','E'].map(sd=>{const a=ks.filter(k=>G.els[k].side===sd);return `<div class="card"><b>${SIDEN[sd]}${sd==='W'?' (transformers)':''}</b><div class="sub">${a.length} parts · poured ${a.filter(k=>civLvl(k)>=4).length} · backfilled ${a.filter(k=>civLvl(k)>=6).length}</div></div>`}).join('')}
+$('#ctb').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r)selectCiv(r.dataset.k)});
+function select(k){if(isCiv(k))return selectCiv(k);sel=k;const e=G.els[k]||{c:(D.st[k]||{}).code||k,t:'other',m:[],s:[]};const s=D.st[k]||{};const st=stOf(k);
  const sh=[...new Set(e.m.map(m=>m.p))].map(p=>G.sheets.find(x=>x.p===p)).filter(Boolean);
  $('#det').innerHTML=`<button class="x" aria-label="Close" id="dx">×</button><h3 class="code">${esc(e.c||s.code)}</h3><span class="pill" style="background:${CV[st]}">${SC[st]}</span>
  <dl><dt>Type</dt><dd>${TN[e.t]||esc(s.sheet)}</dd><dt>Drawing approval</dt><dd>${esc(s.dwg||'—')}</dd><dt>Cast date</dt><dd dir="ltr">${esc(s.cast||'—')}</dd><dt>Delivered to site</dt><dd dir="ltr">${esc(s.dl||'—')}</dd><dt>Installed</dt><dd dir="ltr">${esc(s.inst||'—')}</dd>
@@ -375,7 +415,7 @@ function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(i
  const S=new THREE.Scene();const C=new THREE.PerspectiveCamera(45,1,.05,500);C.position.set(-17,33,42);
  const O=new THREE.OrbitControls(C,R.domElement);O.target.set(19.3,4,11.3);O.update();
  S.add(new THREE.HemisphereLight(0xffffff,0x888877,.85));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(-30,50,20);S.add(dl);
- const gnd=new THREE.Mesh(new THREE.PlaneGeometry(49.15,49.15),new THREE.MeshLambertMaterial({color:0xd6d4cc,transparent:true,opacity:.55,depthWrite:false}));gnd.rotation.x=-Math.PI/2;gnd.position.set(18.61,-.02,11.1);S.add(gnd);
+ const gnd=window.__gnd=new THREE.Mesh(new THREE.PlaneGeometry(49.15,49.15),new THREE.MeshLambertMaterial({color:0xd6d4cc,transparent:true,opacity:.55,depthWrite:false}));gnd.rotation.x=-Math.PI/2;gnd.position.set(18.61,-.02,11.1);S.add(gnd);
  const gx=[0,6.26,6.83,11.86,18.24,23.14,29.46,35.36,38.86],gy=[0,3.255,9.88,13.13,17.73,22.56];const lm=new THREE.LineBasicMaterial({color:0xb06050});
  for(const x of gx)S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,.01,-2),new THREE.Vector3(x,.01,24.5)]),lm));
  for(const z of gy)S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2,.01,z),new THREE.Vector3(40.6,.01,z)]),lm));
@@ -428,27 +468,30 @@ function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(i
   for(const[x,y,z]of sp){const s=tag((z>0?'+':z<0?'−':'±')+Math.abs(z).toFixed(2));s.position.set(x,z+.9,y);AS.add(s);
    const pin=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.5,6),new THREE.MeshBasicMaterial({color:0xffcc00}));pin.position.set(x,z+.25,y);AS.add(pin)}}
  S.add(AS);
- T3={meshes,W,AS};$('#ld3').style.display='none';
- $('#m3ctl').addEventListener('input',()=>{paint3();kpis()});paint3()}
+ T3={meshes,W,AS,gnd};$('#ld3').style.display='none';
+ $('#m3ctl').addEventListener('input',()=>{paint3();if(SEC()!=='civil')kpis()});paint3()}
 function inFloor(u,f){if(f==='all')return true;if(u.t==='col')return true;const F=FLOORS[+f],lo=f==='0'?-4:F.z-0.45,hi=f==='2'?99:FLOORS[+f+1].z-0.01;return u.top>lo+0.3&&u.bot<hi}
-function paint3(){if(!T3)return;if(T3.AS)T3.AS.visible=$('#asph').checked;const on={};$('#m3ctl').querySelectorAll('[data-t]').forEach(c=>on[c.dataset.t]=c.checked);const gh=$('#ghost').checked,cut=+$('#cut').value,fl=$('#flr').value;
+function paint3(){if(!T3)return;const CIVS=SEC()==='civil',gnd=$('#c3gnd').checked,pre=$('#c3pre').checked;if(T3.AS)T3.AS.visible=CIVS?gnd:$('#asph').checked;if(T3.gnd){T3.gnd.visible=!CIVS||gnd}
+ const con={};$('#m3civ').querySelectorAll('[data-c]').forEach(c=>con[c.dataset.c]=c.checked);const on={};$('#m3ctl').querySelectorAll('[data-t]').forEach(c=>on[c.dataset.t]=c.checked);const gh=$('#ghost').checked,cut=+$('#cut').value,fl=$('#flr').value;
  for(const m of T3.meshes){const u=m.userData,k=u.k,c=col(k);const pend=c==='nc'||c==='x'||c==='none';const sw=u.t==='sw';
+  if(isCiv(k)){m.visible=CIVS&&!!con[u.t];m.material.color.set(HEX[c]);m.material.opacity=k===sel?1:u.t==='cb'?.55:c==='c0'?.5:.9;m.children[0].material.color.set(k===sel?0x000000:0x333333);m.children[0].material.opacity=k===sel?1:.45;continue}
+  if(CIVS){m.visible=pre&&on[u.t]!==false&&u.bot<cut;m.material.color.set(0xb9bcc1);m.material.opacity=.13;m.children[0].material.opacity=.12;continue}
   m.visible=on[u.t]&&!(gh&&pend)&&u.bot<cut&&inFloor(u,fl);
   m.material.color.set(sw?shade(HEX[c],.6):HEX[c]);m.material.opacity=k===sel?1:pend?(sw?.45:.28):.92;
   m.children[0].material.color.set(k===sel?0x000000:sw?0x1a1a1a:0x333333);m.children[0].material.opacity=k===sel?1:sw?.8:.35}}
 // ---------- work-package sections (Precast / Concrete Works)
 const CIVIL=[['Boundary wall foundation','C-035 · grade beam / retaining wall'],['Power transformer foundations','C-027 · incl. steel gratings'],['Firewall foundations','C-034 · EA-1119459'],['GIB foundation','C-036'],['Auxiliary transformer foundation','C-032'],['Transformer cable tunnels','2050 mm tunnels · EA-1119459'],['Lighting poles & lightning mast foundations','C-047'],['Walkway around the building','C-015 · steps, ramps, sidewalk'],['Water tank foundation','C-037'],['Manholes, duct banks & trenches','C-044'],['Septic tank & soak pit','C-039']];
-$('#civg').innerHTML=CIVIL.map((c,i)=>`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Planned</span></div>`).join('');
-function section(s){document.body.dataset.sec=s;document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));if(s==='civil'){if(location.hash!=='#civil')history.replaceState(null,'','#civil')}else view(CURV==='civil'?'drawings':CURV)}
+function civg(){$('#civg').innerHTML=CIVIL.map((c,i)=>i===0?`<div class="card act" id="civ1"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])} · EA-1119454 Rev B</small><br><span class="st">Active — ${G?Object.keys(G.els).filter(isCiv).filter(k=>civLvl(k)>=4).length:0} / ${G?Object.keys(G.els).filter(isCiv).length:0} poured</span></div>`:`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Planned</span></div>`).join('');const a=$('#civ1');if(a)a.onclick=()=>{view('drawings');openSheet(41)}}civg();
+function section(s){document.body.dataset.sec=s;document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));$('#det').classList.remove('on');sel=null;const f=G&&G.sheets.find(x=>(x.pkg||'precast')===s);if(f)openSheet(f.p);view(s==='civil'?'civil':'drawings');refresh()}
 document.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>section(b.dataset.s));
 $('#m3fs').onclick=()=>{const b=$('#m3');b.classList.toggle('fs');$('#m3fs').textContent=b.classList.contains('fs')?'✕ Exit full screen':'⛶ Full screen'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#m3').classList.contains('fs'))$('#m3fs').click()});
 // ---------- views & modes
-function view(v){CURV=v;document.body.dataset.sec='precast';document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s==='precast'));setTimeout(kpis,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
- if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='model')init3();if(v==='drawings'&&cur)setTimeout(fit,0)}
+function view(v){CURV=v;setTimeout(kpis,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily','civil','clist'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+ {const hv=(SEC()==='civil'&&v!=='civil'?'civil-':'')+v;if(location.hash!=='#'+hv)history.replaceState(null,'','#'+hv)}if(v==='model')init3();if(v==='drawings'&&cur)setTimeout(fit,0)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>view(b.dataset.v));
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('tyb-mode',mode)}catch(e){}refresh()});
-function refresh(){daily();legend();kpis();sheetList();drawOv();list();sums();paint3();if(sel&&$('#det').classList.contains('on'))select(sel)}
+function refresh(){if(G){clist();civg()}daily();legend();kpis();sheetList();drawOv();list();sums();paint3();if(sel&&$('#det').classList.contains('on'))select(sel)}
 // ---------- daily report
 let LASTNEW=null,UPLOGS=[];
 function actDates(){const c={};for(const s of Object.values(D.st))for(const f of['cast','dl','inst'])if(isD(s[f])){c[s[f]]=c[s[f]]||{cast:0,dl:0,inst:0};c[s[f]][f]++}return c}
@@ -625,9 +668,10 @@ $('#upl').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
 (async()=>{try{const[g,b]=await Promise.all([fetch('data/geo.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()),fetch('data/base.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json())]);G=g;D=b;}catch(e){$('#ld').textContent='Could not load data';return}
  try{const m=localStorage.getItem('tyb-mode');if(m){mode=m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m))}}catch(e){}
  try{UPLOGS=JSON.parse(localStorage.getItem('tyb-uplogs')||'[]')}catch(e){}
- refresh();openSheet(7);const h=location.hash.slice(1);view(['drawings','model','list','daily'].includes(h)?h:'drawings');if(h==='civil')section('civil');
- window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['drawings','model','list','daily'].includes(h))view(h)});
+ refresh();openSheet(7);const h=location.hash.slice(1);view(['drawings','model','list','daily'].includes(h)?h:'drawings');if(h==='civil'||h.startsWith('civil-')){section('civil');const v=h.slice(6);if(['drawings','model','clist'].includes(v))view(v)}
+ 
  adminUI();
+ try{const c=await sb('tyb_civil?id=eq.current&select=data');if(c&&c[0]&&c[0].data&&c[0].data.st){CIV=c[0].data;refresh()}}catch(e){console.warn('load civil',e)}
  try{const cur=await sb('tyb_current?id=eq.current&select=data');if(cur&&cur[0]&&cur[0].data&&cur[0].data.st&&String(cur[0].data.date)>=String(D.date)){D=cur[0].data;refresh()}}catch(e){console.warn('load current',e)}
  try{const ups=await sb('tyb_uploads?select=entry&order=uploaded_at.asc');if(ups&&ups.length){const m={};for(const u of [...ups.map(x=>x.entry),...UPLOGS])m[u.date+'|'+u.at]=u;UPLOGS=Object.values(m).sort((a,b)=>a.at<b.at?-1:1);daily()}}catch(e){console.warn('load uploads',e)}})();
 }
