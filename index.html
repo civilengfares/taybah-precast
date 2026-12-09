@@ -306,9 +306,9 @@ function select(k){sel=k;const e=G.els[k]||{c:(D.st[k]||{}).code||k,t:'other',m:
  <dl><dt>Type</dt><dd>${TN[e.t]||esc(s.sheet)}</dd><dt>Drawing approval</dt><dd>${esc(s.dwg||'—')}</dd><dt>Cast date</dt><dd dir="ltr">${esc(s.cast||'—')}</dd><dt>Delivered to site</dt><dd dir="ltr">${esc(s.dl||'—')}</dd><dt>Installed</dt><dd dir="ltr">${esc(s.inst||'—')}</dd>
  ${e.s&&e.s.length?`<dt>From drawing schedule</dt><dd class="code">${esc(e.s.join(' · '))}</dd>`:''}${s.rem?`<dt>Remarks</dt><dd>${esc(s.rem)}</dd>`:''}</dl>
  ${sh.length?`<div class="sub">Appears on:</div><div class="chips">${sh.map(x=>`<button class="chip" data-p="${x.p}">${esc(x.name)}</button>`).join('')}</div>`:'<p class="sub">This code is not on the GA drawings (firewall, boundary wall and B1 stairs have separate drawings).</p>'}`;
- if(SESSION&&D.st[k]){const f=(id,lab,v)=>`<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">${lab}<input type="date" id="${id}" value="${esc(v||'')}" style="font-size:15px;padding:4px"></label>`;
-  $('#det').insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:12px"><h4 style="margin:0 0 6px">Update dates (admin)</h4>${f('ec','Cast',s.cast)}${f('ed','Delivered',s.dl)}${f('ei','Installed',s.inst)}
-   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn" id="esave">Save</button></div><p class="sub" style="font-size:12px;margin:6px 0 0">Saved for everyone. Use "Export Excel" in Register &amp; Summary to get the report file with these dates.</p></div>`);
+ if(SESSION&&D.st[k]){const M=s.man||{},f=(id,lab,v,fk)=>`<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">${lab}${M[fk]?' <span class="sub" style="font-size:11px" title="Entered on the page — Excel uploads will not overwrite it">✎ manual</span>':''}<input type="date" id="${id}" value="${esc(v||'')}" style="font-size:15px;padding:4px"></label>`;
+  $('#det').insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:12px"><h4 style="margin:0 0 6px">Update dates (admin)</h4>${f('ec','Cast',s.cast,'cast')}${f('ed','Delivered',s.dl,'dl')}${f('ei','Installed',s.inst,'inst')}
+   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn" id="esave">Save</button></div><p class="sub" style="font-size:12px;margin:6px 0 0">Saved for everyone. Dates you save here stay fixed — later Excel uploads only fill the empty ones. Use "Export Excel" in Register &amp; Summary to get the report file with these dates.</p></div>`);
   $('#esave').onclick=()=>saveEdit(k)}
  $('#det').classList.add('on');$('#dx').onclick=()=>{$('#det').classList.remove('on');sel=null;drawOv();paint3()};
  $('#det').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{view('drawings');openSheet(+b.dataset.p,k)});
@@ -474,13 +474,13 @@ async function saveEdit(k){const s=D.st[k];if(!s)return;const nv={cast:$('#ec').
  if(nv.dl&&!nv.cast)return toast('Enter the cast date before the delivery date');if(nv.inst&&!nv.dl)return toast('Enter the delivery date before the installation date');
  const ent={date:new Date().toISOString().slice(0,10),at:new Date().toISOString(),file:'Manual edit: '+s.code,n:[0,0,0],cast:[],dl:[],inst:[]};
  ['cast','dl','inst'].forEach((f,i)=>{if(nv[f]&&nv[f]!==s[f]){ent[f].push(k);ent.n[i]++}});
- const old={cast:s.cast,dl:s.dl,inst:s.inst};Object.assign(s,nv);
+ const old={cast:s.cast,dl:s.dl,inst:s.inst},oldMan=s.man?{...s.man}:undefined;Object.assign(s,nv);s.man=Object.assign({},s.man);['cast','dl','inst'].forEach(f=>{if(nv[f]!==old[f])s.man[f]=true});
  const SN={Columns:'Columns',Beams:'Beams',WALL:'Walls',DTS:'Double Tees',STAIR:'Staircase',HCS:'HCS'}[s.sheet],rows=(D.summ||[]).filter(r=>r.n===SN||/TOTAL/i.test(r.n)),oldSumm=JSON.stringify(D.summ);
  for(const f of['cast','dl','inst']){const d=(isD(nv[f])?1:0)-(isD(old[f])?1:0);if(d&&SN)rows.forEach(r=>{if(typeof r[f]==='number')r[f]+=d})}
  try{await sb('tyb_current',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'current',data:D,report_date:String(D.date),updated_at:new Date().toISOString()})});
   if(ent.n.some(x=>x))await sb('tyb_uploads',{method:'POST',auth:true,prefer:'return=minimal',body:JSON.stringify({report_date:ent.date,file:ent.file,entry:ent})}).then(()=>{UPLOGS=UPLOGS.concat([ent])});
   refresh();select(k);toast('Saved '+s.code)}
- catch(err){Object.assign(s,old);D.summ=JSON.parse(oldSumm);toast('Not saved — sign in as admin')}}
+ catch(err){Object.assign(s,old);if(oldMan)s.man=oldMan;else delete s.man;D.summ=JSON.parse(oldSumm);toast('Not saved — sign in as admin')}}
 function b64(buf){let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
 function unb64(t){const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 const colL=n=>{let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
@@ -535,6 +535,16 @@ $('#xport').onclick=()=>exportXlsx().catch(e=>toast('Export failed: '+e.message)
 function dstr(v){if(v==null||v==='')return null;if(v instanceof Date)return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
  if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);return d?d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0'):null}
  const m=String(v).trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return String(v).trim()||null}
+// Manual page edits win over Excel: Excel only fills fields that were not set on the page
+const SUMN={Columns:'Columns',Beams:'Beams',WALL:'Walls',DTS:'Double Tees',STAIR:'Staircase',HCS:'HCS'};
+function keepManual(prev,nd){const kept=[];if(!prev||!prev.st)return kept;
+ for(const[k,p]of Object.entries(prev.st)){if(!p.man)continue;const fs=Object.keys(p.man).filter(f=>p.man[f]);if(!fs.length)continue;
+  let n=nd.st[k];if(!n){nd.st[k]=n={...p};continue}
+  const SN=SUMN[n.sheet],rows=(nd.summ||[]).filter(r=>r.n===SN||/TOTAL/i.test(r.n));
+  for(const f of fs){if((n[f]||null)===(p[f]||null))continue;kept.push({k,code:n.code,f,xl:n[f]||null,page:p[f]||null});
+   const d=(isD(p[f])?1:0)-(isD(n[f])?1:0);if(d&&SN)rows.forEach(r=>{if(typeof r[f]==='number')r[f]+=d});n[f]=p[f]}
+  n.man={...p.man}}
+ return kept}
 function parseWB(wb,name){const st={};const skip=['SUMMARY','DAILY LOG'];
  for(const sn of wb.SheetNames){if(skip.includes(sn.toUpperCase().trim()))continue;const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});let cols=null;
   for(const r of rows){const a=r[0];if(typeof a==='string'&&a.trim().toUpperCase()==='ELEMENT CODE'){cols={};r.forEach((h,i)=>{h=String(h||'').toUpperCase();if(h.includes('DATE OF CASTING'))cols.cast=i;else if(h.includes('SBF'))cols.sbf=i;else if(h.includes('DELIVERY'))cols.dl=i;else if(h.includes('INSTALL'))cols.inst=i});continue}
@@ -550,11 +560,11 @@ function parseWB(wb,name){const st={};const skip=['SUMMARY','DAILY LOG'];
  return{date,st,summ,log,src:name}}
 $('#upl').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(!window.XLSX){toast('Excel library still loading, try again in a few seconds');return}
  try{const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});const nd=parseWB(wb,f.name);const n=Object.keys(nd.st).length;if(n<50)throw new Error('Not enough element codes found — is this the Daily Report file?');
-  const prev=D;const dn=diffNew(prev,nd);D=nd;LASTNEW=Object.assign({file:f.name,date:nd.date},dn);
-  const ent={date:nd.date,at:new Date().toISOString(),file:f.name,n:[dn.cast.length,dn.dl.length,dn.inst.length],cast:dn.cast,dl:dn.dl,inst:dn.inst};UPLOGS=UPLOGS.concat([ent]);
+  const prev=D;const kept=keepManual(prev,nd);const dn=diffNew(prev,nd);D=nd;LASTNEW=Object.assign({file:f.name,date:nd.date},dn);
+  const ent={date:nd.date,at:new Date().toISOString(),file:f.name,n:[dn.cast.length,dn.dl.length,dn.inst.length],cast:dn.cast,dl:dn.dl,inst:dn.inst,kept};UPLOGS=UPLOGS.concat([ent]);
   try{localStorage.setItem('tyb-uplogs',JSON.stringify(UPLOGS))}catch(e){}
   const nd8=[...dn.inst,...dn.dl,...dn.cast].map(k=>[nd.st[k].inst,nd.st[k].dl,nd.st[k].cast]).flat().filter(isD).sort();DAY=nd8.length?nd8[nd8.length-1]:nd.date;
-  refresh();view('daily');let msg=`Loaded report ${nd.date}: new ${dn.cast.length} cast, ${dn.dl.length} delivered, ${dn.inst.length} installed`;
+  refresh();view('daily');let msg=`Loaded report ${nd.date}: new ${dn.cast.length} cast, ${dn.dl.length} delivered, ${dn.inst.length} installed`+(kept.length?` · kept ${kept.length} page-entered date${kept.length>1?'s':''} (${kept.slice(0,4).map(x=>x.code+' '+({cast:'cast',dl:'delivery',inst:'install'}[x.f])).join(', ')}${kept.length>4?'…':''})`:'');
   try{await sb('tyb_current',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'current',data:nd,report_date:String(nd.date),updated_at:new Date().toISOString()})});
    await sb('tyb_uploads',{method:'POST',auth:true,prefer:'return=minimal',body:JSON.stringify({report_date:String(nd.date),file:f.name,entry:ent})});
    await sb('tyb_files',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'template',name:f.name,b64:b64(await f.arrayBuffer()),updated_at:new Date().toISOString()})});msg+=' · saved for everyone'}
