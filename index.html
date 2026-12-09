@@ -458,17 +458,17 @@ function diffNew(prev,nd){const r={cast:[],dl:[],inst:[],changed:[]};for(const[k
 // ---------- Supabase (gihan-cafe project): public read, admin-only write
 const SB_URL='https://nsolijkjyvolbuvvprcn.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5zb2xpamtqeXZvbGJ1dnZwcmNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3ODc1NzksImV4cCI6MjEwOTM2MzU3OX0.iXh-_wKdxq31nvNPZtAeFTUpMhs8qsaA1i4lyBjCdDM';
-let SESSION=null;try{SESSION=JSON.parse(localStorage.getItem('tyb-session')||'null')}catch(e){}
-function saveSess(d){SESSION={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in||3600)*1000};try{localStorage.setItem('tyb-session',JSON.stringify(SESSION))}catch(e){};adminUI()}
+let SESSION=null;try{SESSION=JSON.parse(localStorage.getItem('tyb-session2')||'null')}catch(e){}
+function saveSess(d){SESSION={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in||3600)*1000};try{localStorage.setItem('tyb-session2',JSON.stringify(SESSION))}catch(e){};adminUI()}
 async function authReq(grant,body){const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error_description||d.msg||'Sign-in failed');saveSess(d);return d}
 async function token(){if(!SESSION)return null;if(Date.now()>SESSION.expires_at-60000){try{await authReq('refresh_token',{refresh_token:SESSION.refresh_token})}catch(e){signOut();return null}}return SESSION.access_token}
-function signOut(){SESSION=null;try{localStorage.removeItem('tyb-session')}catch(e){};adminUI()}
+function signOut(){SESSION=null;try{localStorage.removeItem('tyb-session2')}catch(e){};adminUI()}
 function adminUI(){$('#uplbtn').hidden=!SESSION;$('#xport').hidden=!SESSION;$('#signin').textContent=SESSION?'Sign out':'🔒 Admin'}
 async function sb(path,opt={}){const t=opt.auth?await token():null;if(opt.auth&&!t)throw new Error('not signed in');const h={apikey:SB_KEY,Authorization:'Bearer '+(t||SB_KEY),'Content-Type':'application/json'};if(opt.prefer)h.Prefer=opt.prefer;
  const r=await fetch(SB_URL+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body});if(!r.ok)throw new Error(await r.text());return(r.headers.get('content-type')||'').includes('json')?r.json():null}
 $('#signin').onclick=()=>{if(SESSION){signOut();toast('Signed out');return}$('#lerr').textContent='';$('#logindlg').showModal()};
 $('#loginform').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;
- try{await authReq('password',{email:u.includes('@')?u:u+'@jihan-cafe.local',password:p});$('#lp').value='';$('#logindlg').close();toast('Signed in — you can upload the daily report now')}catch(x){$('#lerr').textContent='Wrong username or password'}});
+ try{await authReq('password',{email:u.includes('@')?u:u+'@taybah.local',password:p});$('#lp').value='';$('#logindlg').close();toast('Signed in — you can upload the daily report now')}catch(x){$('#lerr').textContent='Wrong username or password'}});
 // ---------- manual edits + Excel export (admin)
 async function saveEdit(k){const s=D.st[k];if(!s)return;const nv={cast:$('#ec').value||null,dl:$('#ed').value||null,inst:$('#ei').value||null};
  if(nv.dl&&!nv.cast)return toast('Enter the cast date before the delivery date');if(nv.inst&&!nv.dl)return toast('Enter the delivery date before the installation date');
