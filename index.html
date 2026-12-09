@@ -73,7 +73,7 @@ aside#det.on{display:block}
 .x{float:left;border:0;background:none;font-size:22px;cursor:pointer;width:44px;height:44px;margin:-10px}
 #m3{flex:1;position:relative;background:light-dark(#f4f3ef,#0f1113)}
 #m3 canvas{display:block;width:100%;height:100%}
-.m3ctl{position:absolute;top:10px;inset-inline-start:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;display:grid;gap:6px;max-width:240px;z-index:2}
+.m3ctl{position:absolute;top:10px;inset-inline-start:10px;max-height:calc(100% - 20px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;display:grid;gap:6px;max-width:240px;z-index:2}
 .m3ctl label{display:flex;gap:6px;align-items:center;cursor:pointer}
 .m3ctl input[type=checkbox]{width:18px;height:18px}
 .m3note{position:absolute;bottom:10px;inset-inline-start:10px;font-size:12px;color:var(--mute);max-width:420px}
@@ -136,6 +136,9 @@ body[data-sec=civil] main>.view{display:none}body[data-sec=civil] main>#v-civil{
 .civg .card{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .civg .card b{display:block;font-size:15px}.civg .card small{color:var(--mute)}
 .civg .st{display:inline-block;margin-top:8px;font-size:12px;padding:2px 8px;border-radius:99px;background:#eee;color:#555}
+#m3.fs{position:fixed;inset:0;z-index:60}
+#m3fs{position:absolute;top:10px;inset-inline-end:10px;z-index:3;font-size:15px;background:var(--panel)}
+html,body{height:100dvh}main{min-height:0;overflow:hidden}
 </style>
 </head>
 <body>
@@ -182,7 +185,7 @@ body[data-sec=civil] main>.view{display:none}body[data-sec=civil] main>#v-civil{
     </div>
   </section>
   <section class="view" id="v-model">
-    <div id="m3">
+    <div id="m3"><button class="btn" id="m3fs" type="button" title="Full screen 3D (Esc to exit)">⛶ Full screen</button>
       <div class="m3ctl" id="m3ctl">
         <b>Show</b>
         <label><input type="checkbox" data-t="col" checked> Columns</label>
@@ -369,7 +372,7 @@ const shade=(h,f)=>{const n=parseInt(h.slice(1),16);const r=Math.round(((n>>16)&
 const FLOORS=[{z:0.3,cut:6.0,name:'Ground',p:[20,21],yaw:0},{z:5.6,cut:12.0,name:'First',p:[3,6.5],yaw:-Math.PI/2},{z:11.7,cut:16,name:'Roof',p:[20,6],yaw:0}];
 function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(init3,300);return}
  const box=$('#m3');const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));box.appendChild(R.domElement);
- const S=new THREE.Scene();const C=new THREE.PerspectiveCamera(45,1,.05,500);C.position.set(-26,46,58);
+ const S=new THREE.Scene();const C=new THREE.PerspectiveCamera(45,1,.05,500);C.position.set(-17,33,42);
  const O=new THREE.OrbitControls(C,R.domElement);O.target.set(19.3,4,11.3);O.update();
  S.add(new THREE.HemisphereLight(0xffffff,0x888877,.85));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(-30,50,20);S.add(dl);
  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(49.15,49.15),new THREE.MeshLambertMaterial({color:0xd6d4cc,transparent:true,opacity:.55,depthWrite:false}));gnd.rotation.x=-Math.PI/2;gnd.position.set(18.61,-.02,11.1);S.add(gnd);
@@ -386,7 +389,7 @@ function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(i
   $('#m3note').textContent=on?'Walk mode: drag to look around · W A S D or arrow keys to walk · Q / E up/down · Shift = faster · click any element for its data':'Approximate model generated from code positions on the drawings and schedule dimensions — for visual tracking only. Drag to rotate, wheel to zoom, right-click to pan. Shear walls use a darker shade of the status colour.';
   if(on){let f=$('#flr').value;if(f==='all'){f='0';$('#flr').value='0'}const F=FLOORS[+f];$('#cut').value=F.cut;C.fov=70;C.updateProjectionMatrix();
    goFloor(F);paint3()}
-  else{C.fov=45;C.updateProjectionMatrix();C.position.set(-26,46,58);O.target.set(19.3,4,11.3);O.update();$('#cut').value=16;$('#flr').value='all';paint3()}}
+  else{C.fov=45;C.updateProjectionMatrix();C.position.set(-17,33,42);O.target.set(19.3,4,11.3);O.update();$('#cut').value=16;$('#flr').value='all';paint3()}}
  function goFloor(F){C.position.set(F.p[0],F.z+1.7,F.p[1]);W.yaw=F.yaw;W.pitch=0;applyLook()}
  function applyLook(){C.rotation.order='YXZ';C.rotation.set(W.pitch,W.yaw,0)}
  $('#walk').onclick=()=>setWalk(!W.on);$('#exitwalk').onclick=()=>setWalk(false);
@@ -412,7 +415,7 @@ function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(i
   const h=rc.intersectObjects(meshes.filter(m=>m.visible),false)[0];const tip=$('#tip');
   if(h){const k=h.object.userData.k;if(click)select(k);else{tip.textContent=(G.els[k]?G.els[k].c:k)+' — '+SC[stOf(k)];tip.style.display='block';tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY+12+'px'}}else tip.style.display='none'}
  const rs=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()};const ro3=new ResizeObserver(rs);ro3.observe(box);
- (function loop(){requestAnimationFrame(loop);step();if(box.offsetParent)R.render(S,C)})();
+ (function loop(){requestAnimationFrame(loop);step();if(box.getClientRects().length)R.render(S,C)})();
  // ---- outside ground / asphalt from the boundary-wall layout spot levels
  const AS=new THREE.Group();if(G.spots&&G.bwrect){const[xT,xB,yR,yL]=G.bwrect,Wd=7,sp=G.spots;
   const hz=(x,y)=>{let a=0,b=0;for(const s of sp){const d=(s[0]-x)**2+(s[1]-y)**2+.05,w=1/(d*d);a+=w*s[2];b+=w}return a/b};
@@ -438,6 +441,8 @@ const CIVIL=[['Boundary wall foundation','C-035 · grade beam / retaining wall']
 $('#civg').innerHTML=CIVIL.map((c,i)=>`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Planned</span></div>`).join('');
 function section(s){document.body.dataset.sec=s;document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));if(s==='civil'){if(location.hash!=='#civil')history.replaceState(null,'','#civil')}else view(CURV==='civil'?'drawings':CURV)}
 document.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>section(b.dataset.s));
+$('#m3fs').onclick=()=>{const b=$('#m3');b.classList.toggle('fs');$('#m3fs').textContent=b.classList.contains('fs')?'✕ Exit full screen':'⛶ Full screen'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#m3').classList.contains('fs'))$('#m3fs').click()});
 // ---------- views & modes
 function view(v){CURV=v;document.body.dataset.sec='precast';document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s==='precast'));setTimeout(kpis,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='model')init3();if(v==='drawings'&&cur)setTimeout(fit,0)}
