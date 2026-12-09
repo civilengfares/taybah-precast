@@ -194,6 +194,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
         <select id="ft"><option value="">All types</option></select>
         <select id="fs"><option value="">All statuses</option><option value="nc">Not cast</option><option value="ca">Cast at factory</option><option value="dl">Delivered to site</option><option value="in">Installed</option></select>
         <select id="fd"><option value="">On/off drawings</option><option value="1">On GA drawings</option><option value="0">Not on GA drawings</option></select>
+        <button class="btn" id="xport" hidden title="Download the daily report Excel with the dates edited here">⬇ Export Excel</button>
       </div>
       <div class="scroll"><table><thead><tr><th>Code</th><th>Type</th><th>Status</th><th>Drawing approval</th><th>Cast date</th><th>Delivery</th><th>Installation</th><th>Remarks</th></tr></thead><tbody id="tb"></tbody></table></div>
       <p class="sub" id="cnt"></p>
@@ -225,6 +226,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
   <div id="lerr" role="alert" style="color:#b3261e;font-size:13px;min-height:16px;margin-top:6px"></div></form></dialog>
 <div id="tip"></div><div class="toast" id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" defer></script>
 <script>
@@ -304,6 +306,10 @@ function select(k){sel=k;const e=G.els[k]||{c:(D.st[k]||{}).code||k,t:'other',m:
  <dl><dt>Type</dt><dd>${TN[e.t]||esc(s.sheet)}</dd><dt>Drawing approval</dt><dd>${esc(s.dwg||'—')}</dd><dt>Cast date</dt><dd dir="ltr">${esc(s.cast||'—')}</dd><dt>Delivered to site</dt><dd dir="ltr">${esc(s.dl||'—')}</dd><dt>Installed</dt><dd dir="ltr">${esc(s.inst||'—')}</dd>
  ${e.s&&e.s.length?`<dt>From drawing schedule</dt><dd class="code">${esc(e.s.join(' · '))}</dd>`:''}${s.rem?`<dt>Remarks</dt><dd>${esc(s.rem)}</dd>`:''}</dl>
  ${sh.length?`<div class="sub">Appears on:</div><div class="chips">${sh.map(x=>`<button class="chip" data-p="${x.p}">${esc(x.name)}</button>`).join('')}</div>`:'<p class="sub">This code is not on the GA drawings (firewall, boundary wall and B1 stairs have separate drawings).</p>'}`;
+ if(SESSION&&D.st[k]){const f=(id,lab,v)=>`<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">${lab}<input type="date" id="${id}" value="${esc(v||'')}" style="font-size:15px;padding:4px"></label>`;
+  $('#det').insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:12px"><h4 style="margin:0 0 6px">Update dates (admin)</h4>${f('ec','Cast',s.cast)}${f('ed','Delivered',s.dl)}${f('ei','Installed',s.inst)}
+   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn" id="esave">Save</button></div><p class="sub" style="font-size:12px;margin:6px 0 0">Saved for everyone. Use "Export Excel" in Register &amp; Summary to get the report file with these dates.</p></div>`);
+  $('#esave').onclick=()=>saveEdit(k)}
  $('#det').classList.add('on');$('#dx').onclick=()=>{$('#det').classList.remove('on');sel=null;drawOv();paint3()};
  $('#det').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{view('drawings');openSheet(+b.dataset.p,k)});
  drawOv();paint3()}
@@ -457,12 +463,72 @@ function saveSess(d){SESSION={access_token:d.access_token,refresh_token:d.refres
 async function authReq(grant,body){const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error_description||d.msg||'Sign-in failed');saveSess(d);return d}
 async function token(){if(!SESSION)return null;if(Date.now()>SESSION.expires_at-60000){try{await authReq('refresh_token',{refresh_token:SESSION.refresh_token})}catch(e){signOut();return null}}return SESSION.access_token}
 function signOut(){SESSION=null;try{localStorage.removeItem('tyb-session')}catch(e){};adminUI()}
-function adminUI(){$('#uplbtn').hidden=!SESSION;$('#signin').textContent=SESSION?'Sign out':'🔒 Admin'}
+function adminUI(){$('#uplbtn').hidden=!SESSION;$('#xport').hidden=!SESSION;$('#signin').textContent=SESSION?'Sign out':'🔒 Admin'}
 async function sb(path,opt={}){const t=opt.auth?await token():null;if(opt.auth&&!t)throw new Error('not signed in');const h={apikey:SB_KEY,Authorization:'Bearer '+(t||SB_KEY),'Content-Type':'application/json'};if(opt.prefer)h.Prefer=opt.prefer;
  const r=await fetch(SB_URL+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body});if(!r.ok)throw new Error(await r.text());return(r.headers.get('content-type')||'').includes('json')?r.json():null}
 $('#signin').onclick=()=>{if(SESSION){signOut();toast('Signed out');return}$('#lerr').textContent='';$('#logindlg').showModal()};
 $('#loginform').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;
  try{await authReq('password',{email:u.includes('@')?u:u+'@jihan-cafe.local',password:p});$('#lp').value='';$('#logindlg').close();toast('Signed in — you can upload the daily report now')}catch(x){$('#lerr').textContent='Wrong username or password'}});
+// ---------- manual edits + Excel export (admin)
+async function saveEdit(k){const s=D.st[k];if(!s)return;const nv={cast:$('#ec').value||null,dl:$('#ed').value||null,inst:$('#ei').value||null};
+ if(nv.dl&&!nv.cast)return toast('Enter the cast date before the delivery date');if(nv.inst&&!nv.dl)return toast('Enter the delivery date before the installation date');
+ const ent={date:new Date().toISOString().slice(0,10),at:new Date().toISOString(),file:'Manual edit: '+s.code,n:[0,0,0],cast:[],dl:[],inst:[]};
+ ['cast','dl','inst'].forEach((f,i)=>{if(nv[f]&&nv[f]!==s[f]){ent[f].push(k);ent.n[i]++}});
+ const old={cast:s.cast,dl:s.dl,inst:s.inst};Object.assign(s,nv);
+ const SN={Columns:'Columns',Beams:'Beams',WALL:'Walls',DTS:'Double Tees',STAIR:'Staircase',HCS:'HCS'}[s.sheet],rows=(D.summ||[]).filter(r=>r.n===SN||/TOTAL/i.test(r.n)),oldSumm=JSON.stringify(D.summ);
+ for(const f of['cast','dl','inst']){const d=(isD(nv[f])?1:0)-(isD(old[f])?1:0);if(d&&SN)rows.forEach(r=>{if(typeof r[f]==='number')r[f]+=d})}
+ try{await sb('tyb_current',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'current',data:D,report_date:String(D.date),updated_at:new Date().toISOString()})});
+  if(ent.n.some(x=>x))await sb('tyb_uploads',{method:'POST',auth:true,prefer:'return=minimal',body:JSON.stringify({report_date:ent.date,file:ent.file,entry:ent})}).then(()=>{UPLOGS=UPLOGS.concat([ent])});
+  refresh();select(k);toast('Saved '+s.code)}
+ catch(err){Object.assign(s,old);D.summ=JSON.parse(oldSumm);toast('Not saved — sign in as admin')}}
+function b64(buf){let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+function unb64(t){const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+const colL=n=>{let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+const serial=d=>{const[y,m,dd]=d.split('-').map(Number);return(Date.UTC(y,m-1,dd)-Date.UTC(1899,11,30))/86400000};
+async function exportXlsx(){if(!window.JSZip||!window.XLSX)return toast('Libraries still loading, try again in a few seconds');
+ let tpl;try{const r=await sb('tyb_files?id=eq.template&select=name,b64',{auth:true});tpl=r&&r[0]}catch(e){return toast('Sign in as admin to export')}
+ if(!tpl)return toast('Upload the latest daily report Excel once, then export works from it');
+ const bytes=unb64(tpl.b64),wb=XLSX.read(bytes,{cellDates:true});
+ // locate each element's row and date columns in the template
+ const locs={};for(const sn of wb.SheetNames){const ws=wb.Sheets[sn];if(!ws['!ref'])continue;const R=XLSX.utils.decode_range(ws['!ref']);const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});let cols=null;
+  rows.forEach((r,i)=>{const a=r[0];if(typeof a==='string'&&a.trim().toUpperCase()==='ELEMENT CODE'){cols={};r.forEach((h,j)=>{h=String(h||'').toUpperCase();if(h.includes('DATE OF CASTING'))cols.cast=j;else if(h.includes('SBF'))cols.sbf=j;else if(h.includes('DELIVERY'))cols.dl=j;else if(h.includes('INSTALL'))cols.inst=j});return}
+   if(cols&&typeof a==='string'&&/^(115|KPC653)-/.test(a.trim())){const k=norm(a);if(!locs[k])locs[k]={sn,row:R.s.r+i+1,c:Object.fromEntries(Object.entries(cols).map(([f,j])=>[f,colL(R.s.c+j)]))}}})}
+ const zip=await JSZip.loadAsync(bytes),wbx=await zip.file('xl/workbook.xml').async('string'),rels=await zip.file('xl/_rels/workbook.xml.rels').async('string');
+ const P=new DOMParser(),X=new XMLSerializer(),wdoc=P.parseFromString(wbx,'application/xml'),rdoc=P.parseFromString(rels,'application/xml');
+ const rid={};[...rdoc.getElementsByTagName('Relationship')].forEach(r=>rid[r.getAttribute('Id')]=r.getAttribute('Target'));
+ const path={};[...wdoc.getElementsByTagName('sheet')].forEach(s=>{let t=rid[s.getAttribute('r:id')]||'';t=t.replace(/^\/?xl\//,'').replace(/^\//,'');path[s.getAttribute('name')]='xl/'+t});
+ const bySheet={};for(const[k,l]of Object.entries(locs))(bySheet[l.sn]=bySheet[l.sn]||[]).push([k,l]);
+ const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';let changed=0;
+ const setCell=(doc,rowNo,col,val)=>{const ref=col+rowNo;const rowEl=[...doc.getElementsByTagName('row')].find(r=>r.getAttribute('r')==String(rowNo));if(!rowEl)return;
+  let c=[...rowEl.getElementsByTagName('c')].find(x=>x.getAttribute('r')===ref);
+  const curV=c&&c.getElementsByTagName('v')[0];const cur=curV&&!c.getAttribute('t')?Number(curV.textContent):null;
+  if(val==null){if(c&&c.getElementsByTagName('f').length===0&&curV){c.removeChild(curV);c.removeAttribute('t');changed++}return}
+  if(cur===val)return;if(c&&c.getElementsByTagName('f').length)return;
+  if(!c){c=doc.createElementNS(NS,'c');c.setAttribute('r',ref);const idx=t=>{let n=0;for(const ch of t.replace(/\d+/g,''))n=n*26+ch.charCodeAt(0)-64;return n};
+   const after=[...rowEl.getElementsByTagName('c')].find(x=>idx(x.getAttribute('r'))>idx(ref));rowEl.insertBefore(c,after||null)}
+  // date style: keep the cell's own style, else borrow from another dated cell in the same column
+  [...c.childNodes].forEach(n=>c.removeChild(n));c.removeAttribute('t');const v=doc.createElementNS(NS,'v');v.textContent=String(val);c.appendChild(v);changed++;
+  if(!c.getAttribute('s')||c.getAttribute('s')==='0'){const sib=[...doc.getElementsByTagName('c')].find(x=>x.getAttribute('r').replace(/\d+/g,'')===col&&x!==c&&x.getAttribute('s')&&x.getElementsByTagName('v').length&&!x.getAttribute('t')&&Number(x.getElementsByTagName('v')[0].textContent)>40000);if(sib)c.setAttribute('s',sib.getAttribute('s'))}};
+ for(const[sn,list]of Object.entries(bySheet)){const pth=path[sn];if(!pth||!zip.file(pth))continue;const doc=P.parseFromString(await zip.file(pth).async('string'),'application/xml');
+  for(const[k,l]of list){const st=D.st[k];if(!st)continue;for(const f of['cast','dl','inst']){if(!l.c[f])continue;const cv=wb.Sheets[sn][l.c[f]+l.row],tv=cv&&cv.v!=null&&cv.v!==''?dstr(cv.v):null,nv=isD(st[f])?st[f]:null;if((isD(tv)?tv:null)===nv)continue;setCell(doc,l.row,l.c[f],nv?serial(nv):null)}}
+  zip.file(pth,X.serializeToString(doc))}
+ // report date on SUMMARY (P column, first rows) = today
+ const today=new Date();const tds=today.toISOString().slice(0,10);
+ if(path['SUMMARY']&&zip.file(path['SUMMARY'])){const doc=P.parseFromString(await zip.file(path['SUMMARY']).async('string'),'application/xml');
+  const ws=wb.Sheets['SUMMARY'];for(let r=1;r<=6;r++){const c=ws['P'+r];if(c&&(c.t==='d'||c.t==='n')){setCell(doc,r,'P',serial(tds));break}}
+  // typed (non-formula) cast / delivered / installed totals in SUMMARY follow the element dates
+  const map={Columns:'Columns',Beams:'Beams',Walls:'WALL','Double Tees':'DTS',Staircase:'STAIR',HCS:'HCS'};
+  for(let r=4;r<=20;r++){const lab=ws['B'+r]&&String(ws['B'+r].v).trim(),sh=map[lab];if(!sh)continue;const v=Object.values(D.st).filter(x=>x.sheet===sh);
+   const cnt={G:v.filter(x=>isD(x.cast)).length,J:v.filter(x=>isD(x.dl)).length,M:v.filter(x=>isD(x.inst)).length};
+   for(const[col,n]of Object.entries(cnt)){const c=ws[col+r];if(c&&!c.f&&typeof c.v==='number'&&c.v!==n)setCell(doc,r,col,n)}}zip.file(path['SUMMARY'],X.serializeToString(doc))}
+ // make Excel recalculate everything on open
+ zip.remove('xl/calcChain.xml');let ct=await zip.file('[Content_Types].xml').async('string');ct=ct.replace(/<Override[^>]*calcChain[^>]*\/>/,'');zip.file('[Content_Types].xml',ct);
+ zip.file('xl/_rels/workbook.xml.rels',rels.replace(/<Relationship[^>]*calcChain[^>]*\/>/,''));
+ let wbs=wbx;wbs=/<calcPr/.test(wbs)?wbs.replace(/<calcPr([^>]*?)\/>/,(m,a)=>'<calcPr'+a.replace(/\s*fullCalcOnLoad="[^"]*"/,'')+' fullCalcOnLoad="1"/>'):wbs.replace('</workbook>','<calcPr fullCalcOnLoad="1"/></workbook>');zip.file('xl/workbook.xml',wbs);
+ const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`TAYBAH (SS) - DAILY REPORT FOR PRECAST - ${today.getDate()}-${today.getMonth()+1}-${today.getFullYear()}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+ toast(`Exported — ${changed} cells updated`)}
+$('#xport').onclick=()=>exportXlsx().catch(e=>toast('Export failed: '+e.message));
 // ---------- Excel parser (same rules used to build the baseline)
 function dstr(v){if(v==null||v==='')return null;if(v instanceof Date)return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
  if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);return d?d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0'):null}
@@ -488,7 +554,8 @@ $('#upl').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
   const nd8=[...dn.inst,...dn.dl,...dn.cast].map(k=>[nd.st[k].inst,nd.st[k].dl,nd.st[k].cast]).flat().filter(isD).sort();DAY=nd8.length?nd8[nd8.length-1]:nd.date;
   refresh();view('daily');let msg=`Loaded report ${nd.date}: new ${dn.cast.length} cast, ${dn.dl.length} delivered, ${dn.inst.length} installed`;
   try{await sb('tyb_current',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'current',data:nd,report_date:String(nd.date),updated_at:new Date().toISOString()})});
-   await sb('tyb_uploads',{method:'POST',auth:true,prefer:'return=minimal',body:JSON.stringify({report_date:String(nd.date),file:f.name,entry:ent})});msg+=' · saved for everyone'}
+   await sb('tyb_uploads',{method:'POST',auth:true,prefer:'return=minimal',body:JSON.stringify({report_date:String(nd.date),file:f.name,entry:ent})});
+   await sb('tyb_files',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'template',name:f.name,b64:b64(await f.arrayBuffer()),updated_at:new Date().toISOString()})});msg+=' · saved for everyone'}
   catch(err){msg+=' · NOT saved (sign in as admin)'}
   toast(msg)}catch(err){toast('Could not read file: '+err.message)}e.target.value=''});
 // ---------- boot
