@@ -172,6 +172,9 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
         <label><input type="checkbox" data-t="hcs" checked> HCS slabs</label>
         <label><input type="checkbox" data-t="dt" checked> Double Tee</label>
         <label><input type="checkbox" data-t="stair" checked> Stairs</label>
+        <b style="margin-top:4px">Boundary wall</b>
+        <label><input type="checkbox" data-t="bw" checked> Precast panels</label>
+        <label><input type="checkbox" data-t="bcol" checked> Columns &amp; gates</label>
         <label><input type="checkbox" id="ghost"> Hide not-done</label>
         <label>Floor <select id="flr"><option value="all">Whole building</option><option value="0">Ground (L1–L2)</option><option value="1">First (L3–L4)</option><option value="2">Roof (L5)</option></select></label>
         <label>Cut height <input type="range" id="cut" min="1" max="16" value="16" step="0.5" style="flex:1"></label>
@@ -232,12 +235,13 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
 <script>
 {
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TN={col:'Column',sw:'Shear wall',wall:'Wall panel',beam:'Beam',hcs:'HCS',dt:'Double Tee',stair:'Stair',fw:'Firewall',bw:'Boundary wall',other:'Other'};
+const TN={col:'Column',sw:'Shear wall',wall:'Wall panel',beam:'Beam',hcs:'HCS',dt:'Double Tee',stair:'Stair',fw:'Firewall',bw:'Boundary wall panel',bcol:'Boundary column',other:'Other'};
 const SC={nc:'Not cast',ca:'Cast (at factory)',dl:'Delivered to site',in:'Installed',x:'Not in report'};
 const CV={nc:'var(--nc)',ca:'var(--ca)',dl:'var(--dl)',in:'var(--in)',x:'var(--na)'};
 const HEX={nc:'#d9412b',ca:'#e9a100',dl:'#2f6fd6',in:'#1e9e58',x:'#b9bcc1',none:'#d8d7d2'};CV.none='#d8d7d2';
 let DAY=null;const isD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
 let G=null,D=null,mode='prod',cur=null,sel=null,db=null;
+const bwc=a=>{a=String(a).trim();return /TAY-BW-/i.test(a)?a.replace(/^KPC653-FAB-/i,'').replace(/\.R[0-9A-Z]+$/i,''):a};
 const norm=k=>String(k).toUpperCase().replace(/[^A-Z0-9]/g,'').replace('W15GS','W15S').replace('W10GS','W10S').replace('W10S','W15S');
 const stOf=k=>{const s=D.st[k];if(!s)return 'x';if(s.inst)return 'in';if(s.dl)return 'dl';if(s.cast)return 'ca';return 'nc'};
 // colour per mode
@@ -251,7 +255,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';cl
 // ---------- KPIs
 let CURV='drawings';
 const kt=k=>{const t=typeOf(k);return t==='wall'&&/W15/i.test(k)?'iwall':t};
-const KLAB={col:'Columns',sw:'Shear walls',wall:'External walls',iwall:'Internal walls',beam:'Beams',hcs:'HCS slabs',dt:'Double Tee',stair:'Stairs'};
+const KLAB={col:'Columns',sw:'Shear walls',wall:'External walls',iwall:'Internal walls',beam:'Beams',hcs:'HCS slabs',dt:'Double Tee',stair:'Stairs',bw:'Boundary wall panels',bcol:'Boundary columns'};
 function kpiFilter(){
  if(CURV==='model'){const cs=[...$('#m3ctl').querySelectorAll('[data-t]')],on=cs.filter(c=>c.checked).map(c=>c.dataset.t);
   if(on.length&&on.length<cs.length)return{set:new Set(on),label:on.map(t=>KLAB[t]||t).join(' + ')}}
@@ -263,6 +267,7 @@ function kpis(){const F=kpiFilter();let T=D.summ.find(r=>/TOTAL/i.test(r.n));con
   // whole report categories → use the report's own SUMMARY figures so they match the Excel exactly
   const cats=[[['col'],'Columns'],[['beam'],'Beams'],[['dt'],'Double Tees'],[['stair'],'Staircase'],[['hcs'],'HCS'],[['wall','iwall','sw'],'Walls']];
   for(const[ts,n]of cats){const r=row(n);if(r&&ts.every(t=>left.has(t))){acc=add(acc,r);ts.forEach(t=>left.delete(t))}}
+  for(const bt of['bw','bcol'])if(left.has(bt)){const ks=Object.keys(G.els).filter(k=>G.els[k].t===bt),v=cnt(ks.map(k=>D.st[k]||{}));acc=add(acc,v);left.delete(bt)}
   if(left.size)acc=add(acc,cnt(Object.entries(D.st).filter(([k])=>left.has(kt(k))).map(e=>e[1])));
   T=acc;
   if(['wall','iwall'].some(t=>S.has(t))&&!(S.has('wall')&&S.has('iwall')&&S.has('sw')))F.label+=' — report "Walls" also includes shear walls'}
@@ -305,8 +310,8 @@ function select(k){sel=k;const e=G.els[k]||{c:(D.st[k]||{}).code||k,t:'other',m:
  $('#det').innerHTML=`<button class="x" aria-label="Close" id="dx">×</button><h3 class="code">${esc(e.c||s.code)}</h3><span class="pill" style="background:${CV[st]}">${SC[st]}</span>
  <dl><dt>Type</dt><dd>${TN[e.t]||esc(s.sheet)}</dd><dt>Drawing approval</dt><dd>${esc(s.dwg||'—')}</dd><dt>Cast date</dt><dd dir="ltr">${esc(s.cast||'—')}</dd><dt>Delivered to site</dt><dd dir="ltr">${esc(s.dl||'—')}</dd><dt>Installed</dt><dd dir="ltr">${esc(s.inst||'—')}</dd>
  ${e.s&&e.s.length?`<dt>From drawing schedule</dt><dd class="code">${esc(e.s.join(' · '))}</dd>`:''}${s.rem?`<dt>Remarks</dt><dd>${esc(s.rem)}</dd>`:''}</dl>
- ${sh.length?`<div class="sub">Appears on:</div><div class="chips">${sh.map(x=>`<button class="chip" data-p="${x.p}">${esc(x.name)}</button>`).join('')}</div>`:'<p class="sub">This code is not on the GA drawings (firewall, boundary wall and B1 stairs have separate drawings).</p>'}`;
- if(SESSION&&D.st[k]){const M=s.man||{},f=(id,lab,v,fk)=>`<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">${lab}${M[fk]?' <span class="sub" style="font-size:11px" title="Entered on the page — Excel uploads will not overwrite it">✎ manual</span>':''}<input type="date" id="${id}" value="${esc(v||'')}" style="font-size:15px;padding:4px"></label>`;
+ ${sh.length?`<div class="sub">Appears on:</div><div class="chips">${sh.map(x=>`<button class="chip" data-p="${x.p}">${esc(x.name)}</button>`).join('')}</div>`:'<p class="sub">This code is not on the GA drawings (firewall and B1 stairs have separate drawings).</p>'}`;
+ if(SESSION&&(D.st[k]||BTK(k))){const M=s.man||{},f=(id,lab,v,fk)=>`<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">${lab}${M[fk]?' <span class="sub" style="font-size:11px" title="Entered on the page — Excel uploads will not overwrite it">✎ manual</span>':''}<input type="date" id="${id}" value="${esc(v||'')}" style="font-size:15px;padding:4px"></label>`;
   $('#det').insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:12px"><h4 style="margin:0 0 6px">Update dates (admin)</h4>${f('ec','Cast',s.cast,'cast')}${f('ed','Delivered',s.dl,'dl')}${f('ei','Installed',s.inst,'inst')}
    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn" id="esave">Save</button></div><p class="sub" style="font-size:12px;margin:6px 0 0">Saved for everyone. Dates you save here stay fixed — later Excel uploads only fill the empty ones. Use "Export Excel" in Register &amp; Summary to get the report file with these dates.</p></div>`);
   $('#esave').onclick=()=>saveEdit(k)}
@@ -314,13 +319,13 @@ function select(k){sel=k;const e=G.els[k]||{c:(D.st[k]||{}).code||k,t:'other',m:
  $('#det').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{view('drawings');openSheet(+b.dataset.p,k)});
  drawOv();paint3()}
 // ---------- list & summary
-const TYPES=['col','sw','wall','beam','hcs','dt','stair','fw','bw'];
+const TYPES=['col','sw','wall','beam','hcs','dt','stair','fw','bw','bcol'];
 $('#ft').innerHTML+=TYPES.map(t=>`<option value="${t}">${TN[t]}</option>`).join('');
 function allKeys(){return [...new Set([...Object.keys(D.st),...Object.keys(G.els)])]}
-function typeOf(k){if(G.els[k])return G.els[k].t;const s=(D.st[k]||{}).sheet||'';return{Columns:'col',Beams:'beam',WALL:/SW/.test(k)?'sw':'wall',DTS:'dt',STAIR:'stair',HCS:'hcs',FIREWALL:'fw','B.WALL':'bw'}[s]||'other'}
+function typeOf(k){if(G.els[k])return G.els[k].t;const s=(D.st[k]||{}).sheet||'';return{Columns:'col',Beams:'beam',WALL:/SW/.test(k)?'sw':'wall',DTS:'dt',STAIR:'stair',HCS:'hcs',FIREWALL:'fw','B.WALL':'bw','B.COL':'bcol'}[s]||'other'}
 function list(){const q=norm($('#q').value),ft=$('#ft').value,fs=$('#fs').value,fd=$('#fd').value;let n=0;
- const rows=allKeys().filter(k=>D.st[k]).filter(k=>(!q||k.includes(q))&&(!ft||typeOf(k)===ft||(ft==='wall'&&typeOf(k)==='sw'&&false))&&(!fs||stOf(k)===fs)&&(!fd||(fd==='1')===!!(G.els[k]&&G.els[k].m.length))).sort();
- $('#tb').innerHTML=rows.slice(0,600).map(k=>{const s=D.st[k],st=stOf(k);n++;return `<tr data-k="${esc(k)}"><td class="code">${esc(s.code)}</td><td>${TN[typeOf(k)]}</td><td><span class="dot" style="background:${CV[st]}"></span>${SC[st]}</td><td>${esc(s.dwg||'')}</td><td>${esc(s.cast||'')}</td><td>${esc(s.dl||'')}</td><td>${esc(s.inst||'')}</td><td>${esc(s.rem||'')}</td></tr>`}).join('');
+ const BT=k=>G.els[k]&&(G.els[k].t==='bw'||G.els[k].t==='bcol');const rows=allKeys().filter(k=>D.st[k]||BT(k)).filter(k=>(!q||k.includes(q))&&(!ft||typeOf(k)===ft||(ft==='wall'&&typeOf(k)==='sw'&&false))&&(!fs||stOf(k)===fs)&&(!fd||(fd==='1')===!!(G.els[k]&&G.els[k].m.length))).sort();
+ $('#tb').innerHTML=rows.slice(0,700).map(k=>{const s=D.st[k]||{code:G.els[k].c},st=stOf(k);n++;return `<tr data-k="${esc(k)}"><td class="code">${esc(s.code)}</td><td>${TN[typeOf(k)]}</td><td><span class="dot" style="background:${CV[st]}"></span>${SC[st]}</td><td>${esc(s.dwg||'')}</td><td>${esc(s.cast||'')}</td><td>${esc(s.dl||'')}</td><td>${esc(s.inst||'')}</td><td>${esc(s.rem||'')}</td></tr>`}).join('');
  $('#cnt').textContent=rows.length+' elements'}
 ['#q','#ft','#fs','#fd'].forEach(s=>$(s).addEventListener('input',list));
 $('#ft').addEventListener('input',()=>kpis());
@@ -341,10 +346,10 @@ const shade=(h,f)=>{const n=parseInt(h.slice(1),16);const r=Math.round(((n>>16)&
 const FLOORS=[{z:0.3,cut:6.0,name:'Ground',p:[20,21],yaw:0},{z:5.6,cut:12.0,name:'First',p:[3,6.5],yaw:-Math.PI/2},{z:11.7,cut:16,name:'Roof',p:[20,6],yaw:0}];
 function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(init3,300);return}
  const box=$('#m3');const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));box.appendChild(R.domElement);
- const S=new THREE.Scene();const C=new THREE.PerspectiveCamera(45,1,.05,500);C.position.set(-18,38,48);
+ const S=new THREE.Scene();const C=new THREE.PerspectiveCamera(45,1,.05,500);C.position.set(-26,46,58);
  const O=new THREE.OrbitControls(C,R.domElement);O.target.set(19.3,4,11.3);O.update();
  S.add(new THREE.HemisphereLight(0xffffff,0x888877,.85));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(-30,50,20);S.add(dl);
- const gnd=new THREE.Mesh(new THREE.PlaneGeometry(70,50),new THREE.MeshLambertMaterial({color:0xd6d4cc,transparent:true,opacity:.55,depthWrite:false}));gnd.rotation.x=-Math.PI/2;gnd.position.set(19.3,-.02,11.3);S.add(gnd);
+ const gnd=new THREE.Mesh(new THREE.PlaneGeometry(64,62),new THREE.MeshLambertMaterial({color:0xd6d4cc,transparent:true,opacity:.55,depthWrite:false}));gnd.rotation.x=-Math.PI/2;gnd.position.set(18.6,-.02,11.1);S.add(gnd);
  const gx=[0,6.26,6.83,11.86,18.24,23.14,29.46,35.36,38.86],gy=[0,3.255,9.88,13.13,17.73,22.56];const lm=new THREE.LineBasicMaterial({color:0xb06050});
  for(const x of gx)S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,.01,-2),new THREE.Vector3(x,.01,24.5)]),lm));
  for(const z of gy)S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2,.01,z),new THREE.Vector3(40.6,.01,z)]),lm));
@@ -358,7 +363,7 @@ function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(i
   $('#m3note').textContent=on?'Walk mode: drag to look around · W A S D or arrow keys to walk · Q / E up/down · Shift = faster · click any element for its data':'Approximate model generated from code positions on the drawings and schedule dimensions — for visual tracking only. Drag to rotate, wheel to zoom, right-click to pan. Shear walls use a darker shade of the status colour.';
   if(on){let f=$('#flr').value;if(f==='all'){f='0';$('#flr').value='0'}const F=FLOORS[+f];$('#cut').value=F.cut;C.fov=70;C.updateProjectionMatrix();
    goFloor(F);paint3()}
-  else{C.fov=45;C.updateProjectionMatrix();C.position.set(-18,38,48);O.target.set(19.3,4,11.3);O.update();$('#cut').value=16;$('#flr').value='all';paint3()}}
+  else{C.fov=45;C.updateProjectionMatrix();C.position.set(-26,46,58);O.target.set(19.3,4,11.3);O.update();$('#cut').value=16;$('#flr').value='all';paint3()}}
  function goFloor(F){C.position.set(F.p[0],F.z+1.7,F.p[1]);W.yaw=F.yaw;W.pitch=0;applyLook()}
  function applyLook(){C.rotation.order='YXZ';C.rotation.set(W.pitch,W.yaw,0)}
  $('#walk').onclick=()=>setWalk(!W.on);$('#exitwalk').onclick=()=>setWalk(false);
@@ -403,7 +408,7 @@ function refresh(){daily();legend();kpis();sheetList();drawOv();list();sums();pa
 let LASTNEW=null,UPLOGS=[];
 function actDates(){const c={};for(const s of Object.values(D.st))for(const f of['cast','dl','inst'])if(isD(s[f])){c[s[f]]=c[s[f]]||{cast:0,dl:0,inst:0};c[s[f]][f]++}return c}
 function dayLists(d){const r={cast:[],dl:[],inst:[]};for(const[k,s]of Object.entries(D.st))for(const f of['cast','dl','inst'])if(s[f]===d)r[f].push(k);return r}
-const TORD=['col','sw','wall','beam','hcs','dt','stair','fw','bw','other'];
+const TORD=['col','sw','wall','beam','hcs','dt','stair','fw','bw','bcol','other'];
 function grp(keys){const g={};for(const k of keys){const t=typeOf(k);(g[t]=g[t]||[]).push(k)}return TORD.filter(t=>g[t]).map(t=>[t,g[t].sort()])}
 const chips=keys=>keys.map(k=>`<button class="chip code" data-k="${esc(k)}">${esc((D.st[k]||{}).code||k)}</button>`).join('');
 function daily(){if(!D)return;const A=actDates();const ds=Object.keys(A).sort();if(!DAY||!isD(DAY))DAY=ds.filter(d=>d<=D.date).slice(-1)[0]||ds.slice(-1)[0]||D.date;
@@ -425,7 +430,7 @@ $('#dnext').onclick=()=>{const ds=Object.keys(actDates()).sort();const n=ds.find
 $('#dcal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)setDay(b.dataset.d)});
 $('#daily').addEventListener('click',e=>{const b=e.target.closest('.chip[data-k]');if(b)select(b.dataset.k)});
 $('#dshow').onclick=()=>{mode='day';document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m==='day'));refresh();const L=dayLists(DAY);const ks=[...L.inst,...L.dl,...L.cast];const pg=ks.map(k=>G.els[k]&&G.els[k].m[0]).find(Boolean);view('drawings');if(pg)openSheet(pg.p)};
-function buildReport(day){const L=dayLists(day);const SM={Columns:'Columns',Beams:'Beams',WALL:'Walls',DTS:'Double Tees',STAIR:'Staircase',HCS:'HCS',FIREWALL:'FIREWALL','B.WALL':'BOUNDARY WALL'};
+function buildReport(day){const L=dayLists(day);const SM={Columns:'Columns',Beams:'Beams',WALL:'Walls',DTS:'Double Tees',STAIR:'Staircase',HCS:'HCS',FIREWALL:'FIREWALL','B.WALL':'BOUNDARY WALL','B.COL':'BOUNDARY Columns'};
  const rows=(D.summ||[]).filter(r=>!/TOTAL/i.test(r.n)&&r.tot).map(r=>({n:r.n,tot:r.tot,c:0,d:0,i:0,dc:0,dd:0,di:0,cnt:0}));const byN={};rows.forEach(r=>byN[r.n]=r);
  for(const s of Object.values(D.st)){const r=byN[SM[s.sheet]];if(!r)continue;r.cnt++;if(isD(s.cast)&&s.cast<=day)r.c++;if(isD(s.dl)&&s.dl<=day)r.d++;if(isD(s.inst)&&s.inst<=day)r.i++;if(s.cast===day)r.dc++;if(s.dl===day)r.dd++;if(s.inst===day)r.di++}
  for(const r of rows)if(!r.cnt){const o=D.summ.find(x=>x.n===r.n);if(o&&day>=D.date){r.c=o.cast||0;r.d=o.dl||0;r.i=o.inst||0}}
@@ -470,17 +475,18 @@ $('#signin').onclick=()=>{if(SESSION){signOut();toast('Signed out');return}$('#l
 $('#loginform').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;
  try{await authReq('password',{email:u.includes('@')?u:u+'@taybah.local',password:p});$('#lp').value='';$('#logindlg').close();toast('Signed in — you can upload the daily report now')}catch(x){$('#lerr').textContent='Wrong username or password'}});
 // ---------- manual edits + Excel export (admin)
-async function saveEdit(k){const s=D.st[k];if(!s)return;const nv={cast:$('#ec').value||null,dl:$('#ed').value||null,inst:$('#ei').value||null};
+const BTK=k=>G.els[k]&&(G.els[k].t==='bw'||G.els[k].t==='bcol');
+async function saveEdit(k){let created=false;if(!D.st[k]&&BTK(k)){D.st[k]={code:G.els[k].c,sheet:G.els[k].t==='bw'?'B.WALL':'B.COL',dwg:null,cast:null,dl:null,inst:null,rem:null};created=true}const s=D.st[k];if(!s)return;const nv={cast:$('#ec').value||null,dl:$('#ed').value||null,inst:$('#ei').value||null};
  if(nv.dl&&!nv.cast)return toast('Enter the cast date before the delivery date');if(nv.inst&&!nv.dl)return toast('Enter the delivery date before the installation date');
  const ent={date:new Date().toISOString().slice(0,10),at:new Date().toISOString(),file:'Manual edit: '+s.code,n:[0,0,0],cast:[],dl:[],inst:[]};
  ['cast','dl','inst'].forEach((f,i)=>{if(nv[f]&&nv[f]!==s[f]){ent[f].push(k);ent.n[i]++}});
  const old={cast:s.cast,dl:s.dl,inst:s.inst},oldMan=s.man?{...s.man}:undefined;Object.assign(s,nv);s.man=Object.assign({},s.man);['cast','dl','inst'].forEach(f=>{if(nv[f]!==old[f])s.man[f]=true});
- const SN={Columns:'Columns',Beams:'Beams',WALL:'Walls',DTS:'Double Tees',STAIR:'Staircase',HCS:'HCS'}[s.sheet],rows=(D.summ||[]).filter(r=>r.n===SN||/TOTAL/i.test(r.n)),oldSumm=JSON.stringify(D.summ);
+ const SN=SUMN[s.sheet],rows=(D.summ||[]).filter(r=>r.n===SN||/TOTAL/i.test(r.n)),oldSumm=JSON.stringify(D.summ);
  for(const f of['cast','dl','inst']){const d=(isD(nv[f])?1:0)-(isD(old[f])?1:0);if(d&&SN)rows.forEach(r=>{if(typeof r[f]==='number')r[f]+=d})}
  try{await sb('tyb_current',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'current',data:D,report_date:String(D.date),updated_at:new Date().toISOString()})});
   if(ent.n.some(x=>x))await sb('tyb_uploads',{method:'POST',auth:true,prefer:'return=minimal',body:JSON.stringify({report_date:ent.date,file:ent.file,entry:ent})}).then(()=>{UPLOGS=UPLOGS.concat([ent])});
   refresh();select(k);toast('Saved '+s.code)}
- catch(err){Object.assign(s,old);if(oldMan)s.man=oldMan;else delete s.man;D.summ=JSON.parse(oldSumm);toast('Not saved — sign in as admin')}}
+ catch(err){if(created)delete D.st[k];else{Object.assign(s,old);if(oldMan)s.man=oldMan;else delete s.man}D.summ=JSON.parse(oldSumm);toast('Not saved — sign in as admin')}}
 function b64(buf){let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
 function unb64(t){const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 const colL=n=>{let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
@@ -494,7 +500,7 @@ async function exportXlsx(){if(!window.JSZip||!window.XLSX)return toast('Librari
  // locate each element's row and date columns in the template
  const locs={};for(const sn of wb.SheetNames){const ws=wb.Sheets[sn];if(!ws['!ref'])continue;const R=XLSX.utils.decode_range(ws['!ref']);const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});let cols=null;
   rows.forEach((r,i)=>{const a=r[0];if(typeof a==='string'&&a.trim().toUpperCase()==='ELEMENT CODE'){cols={};r.forEach((h,j)=>{h=String(h||'').toUpperCase();if(h.includes('DATE OF CASTING'))cols.cast=j;else if(h.includes('SBF'))cols.sbf=j;else if(h.includes('DELIVERY'))cols.dl=j;else if(h.includes('INSTALL'))cols.inst=j});return}
-   if(cols&&typeof a==='string'&&/^(115|KPC653)-/.test(a.trim())){const k=norm(a);if(!locs[k])locs[k]={sn,row:R.s.r+i+1,c:Object.fromEntries(Object.entries(cols).map(([f,j])=>[f,colL(R.s.c+j)]))}}})}
+   if(cols&&typeof a==='string'&&/^(115|KPC653|TAY)-/.test(a.trim())){const k=norm(bwc(a));if(!locs[k])locs[k]={sn,row:R.s.r+i+1,c:Object.fromEntries(Object.entries(cols).map(([f,j])=>[f,colL(R.s.c+j)]))}}})}
  const zip=await JSZip.loadAsync(bytes),wbx=await zip.file('xl/workbook.xml').async('string'),rels=await zip.file('xl/_rels/workbook.xml.rels').async('string');
  const P=new DOMParser(),X=new XMLSerializer(),wdoc=P.parseFromString(wbx,'application/xml'),rdoc=P.parseFromString(rels,'application/xml');
  const rid={};[...rdoc.getElementsByTagName('Relationship')].forEach(r=>rid[r.getAttribute('Id')]=r.getAttribute('Target'));
@@ -519,7 +525,7 @@ async function exportXlsx(){if(!window.JSZip||!window.XLSX)return toast('Librari
  if(path['SUMMARY']&&zip.file(path['SUMMARY'])){const doc=P.parseFromString(await zip.file(path['SUMMARY']).async('string'),'application/xml');
   const ws=wb.Sheets['SUMMARY'];for(let r=1;r<=6;r++){const c=ws['P'+r];if(c&&(c.t==='d'||c.t==='n')){setCell(doc,r,'P',serial(tds));break}}
   // typed (non-formula) cast / delivered / installed totals in SUMMARY follow the element dates
-  const map={Columns:'Columns',Beams:'Beams',Walls:'WALL','Double Tees':'DTS',Staircase:'STAIR',HCS:'HCS'};
+  const map={Columns:'Columns',Beams:'Beams',Walls:'WALL','Double Tees':'DTS',Staircase:'STAIR',HCS:'HCS','BOUNDARY WALL':'B.WALL','BOUNDARY Columns':'B.COL'};
   for(let r=4;r<=20;r++){const lab=ws['B'+r]&&String(ws['B'+r].v).trim(),sh=map[lab];if(!sh)continue;const v=Object.values(D.st).filter(x=>x.sheet===sh);
    const cnt={G:v.filter(x=>isD(x.cast)).length,J:v.filter(x=>isD(x.dl)).length,M:v.filter(x=>isD(x.inst)).length};
    for(const[col,n]of Object.entries(cnt)){const c=ws[col+r];if(c&&!c.f&&typeof c.v==='number'&&c.v!==n)setCell(doc,r,col,n)}}zip.file(path['SUMMARY'],X.serializeToString(doc))}
@@ -536,7 +542,7 @@ function dstr(v){if(v==null||v==='')return null;if(v instanceof Date)return v.ge
  if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);return d?d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0'):null}
  const m=String(v).trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return String(v).trim()||null}
 // Manual page edits win over Excel: Excel only fills fields that were not set on the page
-const SUMN={Columns:'Columns',Beams:'Beams',WALL:'Walls',DTS:'Double Tees',STAIR:'Staircase',HCS:'HCS'};
+const SUMN={Columns:'Columns',Beams:'Beams',WALL:'Walls',DTS:'Double Tees',STAIR:'Staircase',HCS:'HCS','B.WALL':'BOUNDARY WALL','B.COL':'BOUNDARY Columns'};
 function keepManual(prev,nd){const kept=[];if(!prev||!prev.st)return kept;
  for(const[k,p]of Object.entries(prev.st)){if(!p.man)continue;const fs=Object.keys(p.man).filter(f=>p.man[f]);if(!fs.length)continue;
   let n=nd.st[k];if(!n){nd.st[k]=n={...p};continue}
@@ -548,8 +554,8 @@ function keepManual(prev,nd){const kept=[];if(!prev||!prev.st)return kept;
 function parseWB(wb,name){const st={};const skip=['SUMMARY','DAILY LOG'];
  for(const sn of wb.SheetNames){if(skip.includes(sn.toUpperCase().trim()))continue;const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});let cols=null;
   for(const r of rows){const a=r[0];if(typeof a==='string'&&a.trim().toUpperCase()==='ELEMENT CODE'){cols={};r.forEach((h,i)=>{h=String(h||'').toUpperCase();if(h.includes('DATE OF CASTING'))cols.cast=i;else if(h.includes('SBF'))cols.sbf=i;else if(h.includes('DELIVERY'))cols.dl=i;else if(h.includes('INSTALL'))cols.inst=i});continue}
-   if(cols&&typeof a==='string'&&/^(115|KPC653)-/.test(a.trim())){const k=norm(a);const last=r.filter(x=>x!=null).slice(-1)[0];
-    st[k]={code:a.trim(),sheet:sn,dwg:r.slice(1,4).filter(x=>typeof x==='string').join(' '),cast:cols.cast!=null?dstr(r[cols.cast]):null,dl:cols.dl!=null?dstr(r[cols.dl]):null,inst:cols.inst!=null?dstr(r[cols.inst]):null,rem:(typeof r[r.length-1]==='string'&&r.length>=8)?r[r.length-1]:null}}}}
+   if(cols&&typeof a==='string'&&/^(115|KPC653|TAY)-/.test(a.trim())){const k=norm(bwc(a));const last=r.filter(x=>x!=null).slice(-1)[0];
+    st[k]={code:bwc(a),sheet:sn,dwg:r.slice(1,4).filter(x=>typeof x==='string').join(' '),cast:cols.cast!=null?dstr(r[cols.cast]):null,dl:cols.dl!=null?dstr(r[cols.dl]):null,inst:cols.inst!=null?dstr(r[cols.inst]):null,rem:(typeof r[r.length-1]==='string'&&r.length>=8)?r[r.length-1]:null}}}}
  const sw=wb.Sheets['SUMMARY'];let date=null,summ=[],log=[];
  if(sw){const rows=XLSX.utils.sheet_to_json(sw,{header:1,raw:true,defval:null});for(const r of rows.slice(0,6)){const v=r[15];if(v!=null){date=dstr(v);break}}
   for(const r of rows.slice(3,20))if(r[1]&&typeof r[2]==='number')summ.push({n:String(r[1]),tot:r[2],dwg:r[3],cast:r[6],dl:r[9],inst:r[12]})}
