@@ -175,6 +175,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
         <b style="margin-top:4px">Boundary wall</b>
         <label><input type="checkbox" data-t="bw" checked> Precast panels</label>
         <label><input type="checkbox" data-t="bcol" checked> Columns &amp; gates</label>
+        <label><input type="checkbox" id="asph" checked> Outside asphalt levels</label>
         <label><input type="checkbox" id="ghost"> Hide not-done</label>
         <label>Floor <select id="flr"><option value="all">Whole building</option><option value="0">Ground (L1–L2)</option><option value="1">First (L3–L4)</option><option value="2">Roof (L5)</option></select></label>
         <label>Cut height <input type="range" id="cut" min="1" max="16" value="16" step="0.5" style="flex:1"></label>
@@ -390,10 +391,22 @@ function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(i
   if(h){const k=h.object.userData.k;if(click)select(k);else{tip.textContent=(G.els[k]?G.els[k].c:k)+' — '+SC[stOf(k)];tip.style.display='block';tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY+12+'px'}}else tip.style.display='none'}
  const rs=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()};const ro3=new ResizeObserver(rs);ro3.observe(box);
  (function loop(){requestAnimationFrame(loop);step();if(box.offsetParent)R.render(S,C)})();
- T3={meshes,W};$('#ld3').style.display='none';
+ // ---- outside ground / asphalt from the boundary-wall layout spot levels
+ const AS=new THREE.Group();if(G.spots&&G.bwrect){const[xT,xB,yR,yL]=G.bwrect,Wd=7,sp=G.spots;
+  const hz=(x,y)=>{let a=0,b=0;for(const s of sp){const d=(s[0]-x)**2+(s[1]-y)**2+.05,w=1/(d*d);a+=w*s[2];b+=w}return a/b};
+  const mat=new THREE.MeshLambertMaterial({color:0x2c2f34,side:THREE.DoubleSide});
+  const strip=(x0,y0,x1,y1)=>{const nx=Math.max(2,Math.ceil(Math.abs(x1-x0)/1.2)),ny=Math.max(2,Math.ceil(Math.abs(y1-y0)/1.2));const g=new THREE.PlaneGeometry(1,1,nx,ny),p=g.attributes.position;
+   for(let i=0;i<p.count;i++){const x=x0+(x1-x0)*(p.getX(i)+.5),y=y0+(y1-y0)*(p.getY(i)+.5);p.setXYZ(i,x,hz(x,y),y)}g.computeVertexNormals();return new THREE.Mesh(g,mat)};
+  AS.add(strip(xT-Wd,yR-Wd,xT-.12,yL+Wd),strip(xB+.12,yR-Wd,xB+Wd,yL+Wd),strip(xT-.12,yR-Wd,xB+.12,yR-.12),strip(xT-.12,yL+.12,xB+.12,yL+Wd));
+  const tag=(txt)=>{const c=document.createElement('canvas');c.width=160;c.height=48;const x=c.getContext('2d');x.fillStyle='rgba(255,255,255,.92)';x.fillRect(0,0,160,48);x.strokeStyle='#222';x.lineWidth=3;x.strokeRect(1.5,1.5,157,45);x.fillStyle='#111';x.font='bold 30px system-ui,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,80,25);
+   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(2.6,.78,1);return s};
+  for(const[x,y,z]of sp){const s=tag((z>0?'+':z<0?'−':'±')+Math.abs(z).toFixed(2));s.position.set(x,z+.9,y);AS.add(s);
+   const pin=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.5,6),new THREE.MeshBasicMaterial({color:0xffcc00}));pin.position.set(x,z+.25,y);AS.add(pin)}}
+ S.add(AS);
+ T3={meshes,W,AS};$('#ld3').style.display='none';
  $('#m3ctl').addEventListener('input',()=>{paint3();kpis()});paint3()}
 function inFloor(u,f){if(f==='all')return true;if(u.t==='col')return true;const F=FLOORS[+f],lo=f==='0'?-4:F.z-0.45,hi=f==='2'?99:FLOORS[+f+1].z-0.01;return u.top>lo+0.3&&u.bot<hi}
-function paint3(){if(!T3)return;const on={};$('#m3ctl').querySelectorAll('[data-t]').forEach(c=>on[c.dataset.t]=c.checked);const gh=$('#ghost').checked,cut=+$('#cut').value,fl=$('#flr').value;
+function paint3(){if(!T3)return;if(T3.AS)T3.AS.visible=$('#asph').checked;const on={};$('#m3ctl').querySelectorAll('[data-t]').forEach(c=>on[c.dataset.t]=c.checked);const gh=$('#ghost').checked,cut=+$('#cut').value,fl=$('#flr').value;
  for(const m of T3.meshes){const u=m.userData,k=u.k,c=col(k);const pend=c==='nc'||c==='x'||c==='none';const sw=u.t==='sw';
   m.visible=on[u.t]&&!(gh&&pend)&&u.bot<cut&&inFloor(u,fl);
   m.material.color.set(sw?shade(HEX[c],.6):HEX[c]);m.material.opacity=k===sel?1:pend?(sw?.45:.28):.92;
