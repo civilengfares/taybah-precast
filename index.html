@@ -193,10 +193,13 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
     <div id="m3"><button class="btn" id="m3fs" type="button" title="Full screen 3D (Esc to exit)">⛶ Full screen</button>
       <div class="m3ctl" id="m3ctl">
         <div id="m3civ" style="display:grid;gap:6px">
-        <b>Boundary wall foundation</b>
-        <label><input type="checkbox" data-c="cf" checked> Footings</label>
-        <label><input type="checkbox" data-c="cs" checked> Retaining wall (stem)</label>
-        <label><input type="checkbox" data-c="cp" checked> Column pedestals</label>
+        <b>Concrete works</b>
+        <label><input type="checkbox" data-g="bwf" checked> Boundary wall foundation</label>
+        <label><input type="checkbox" data-g="tr" checked> Transformer foundations &amp; tunnels</label>
+        <b style="margin-top:4px">Parts</b>
+        <label><input type="checkbox" data-c="cf" checked> Footings / rafts</label>
+        <label><input type="checkbox" data-c="cs" checked> Walls (stem, pit, tunnel)</label>
+        <label><input type="checkbox" data-c="cp" checked> Pedestals, rail beams, tunnel roof</label>
         <label><input type="checkbox" data-c="cb" checked> Blinding (lean concrete)</label>
         <label><input type="checkbox" data-c="cg" checked> Gate columns</label>
         <label><input type="checkbox" id="c3pre" checked> Show precast (faded)</label>
@@ -232,7 +235,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
       <div class="m3note" id="m3note">Approximate model generated from code positions on the drawings and schedule dimensions — for visual tracking only. Drag to rotate, wheel to zoom, right-click to pan. Shear walls use a darker shade of the status colour.</div>
     </div>
   </section>
-  <section class="view" id="v-clist"><div id="clist"><div class="cgrid" id="csum"></div><div class="scroll"><table><thead><tr><th>Element</th><th>Side</th><th>Description</th><th>Stage</th><th>Excavation</th><th>Blinding</th><th>Rebar &amp; formwork</th><th>Poured</th><th>Waterproofing</th><th>Backfill</th></tr></thead><tbody id="ctb"></tbody></table></div></div></section>
+  <section class="view" id="v-clist"><div id="clist"><div class="cgrid" id="csum"></div><div class="scroll"><table><thead><tr><th>Element</th><th>Work item</th><th>Side</th><th>Description</th><th>Stage</th><th>Excavation</th><th>Blinding</th><th>Rebar &amp; formwork</th><th>Poured</th><th>Waterproofing</th><th>Backfill</th></tr></thead><tbody id="ctb"></tbody></table></div></div></section>
   <section class="view" id="v-list">
     <div id="list">
       <div class="grid2" id="sumcards"></div>
@@ -294,6 +297,7 @@ let CIV={st:{}};const SEC=()=>document.body.dataset.sec==='civil'?'civil':'preca
 CST.forEach(([f,n,c],i)=>{HEX['c'+(i+1)]=c;CV['c'+(i+1)]=c});HEX.c0='#d9412b';CV.c0='#d9412b';
 const civLvl=k=>{const s=CIV.st[k]||{};let l=0;CST.forEach(([f],i)=>{if(isD(s[f]))l=i+1});return l};
 const SIDEN={N:'North',W:'West',S:'South',E:'East'};
+const CGRP=k=>{const t=G.els[k].t;return t==='ctr'||t==='ctu'?'tr':'bwf'};const CGN={bwf:'Boundary wall foundation',tr:'Power transformer foundations & tunnels'};
 // colour per mode
 function col(k){if(isCiv(k))return 'c'+civLvl(k);if(mode==='day'){const s=D.st[k];if(!s)return 'none';if(s.inst===DAY)return 'in';if(s.dl===DAY)return 'dl';if(s.cast===DAY)return 'ca';return 'none'}
  const s=stOf(k);if(s==='x')return 'x';
@@ -312,7 +316,7 @@ function kpiFilter(){
  if(CURV==='list'){const ft=$('#ft').value;if(ft)return{set:new Set(ft==='wall'?['wall','iwall','sw']:[ft]),label:ft==='wall'?'Walls (incl. shear walls, as in the report)':(TN[ft]||ft)}}
  return null}
 function kpis(){if(SEC()==='civil'){const ks=Object.keys(G.els).filter(isCiv),n=ks.length,c=l=>ks.filter(k=>civLvl(k)>=l).length;const k=(lab,v,t,cl)=>`<div class="kpi"><b>${v} <small style="font-size:13px;color:var(--mute)">/ ${t}</small></b><span>${lab} · ${t?Math.round(v/t*100):0}%</span><i><em style="width:${t?v/t*100:0}%;background:${cl}"></em></i></div>`;
-  $('#kpis').innerHTML=k('Excavated',c(1),n,CST[0][2])+k('Poured',c(4),n,CST[3][2])+k('Backfilled',c(6),n,CST[5][2]);$('#kpif').textContent='Concrete works · boundary wall foundation';return}
+  $('#kpis').innerHTML=k('Excavated',c(1),n,CST[0][2])+k('Poured',c(4),n,CST[3][2])+k('Backfilled',c(6),n,CST[5][2]);$('#kpif').textContent='Concrete works · all active items';return}
  const F=kpiFilter();let T=D.summ.find(r=>/TOTAL/i.test(r.n));const cnt=v=>({tot:v.length,cast:v.filter(x=>isD(x.cast)).length,dl:v.filter(x=>isD(x.dl)).length,inst:v.filter(x=>isD(x.inst)).length});
  if(F){const S=F.set,row=n=>(D.summ||[]).find(r=>r.n===n&&r.tot),add=(a,b)=>({tot:a.tot+b.tot,cast:a.cast+(b.cast||0),dl:a.dl+(b.dl||0),inst:a.inst+(b.inst||0)});
   let acc={tot:0,cast:0,dl:0,inst:0};const left=new Set(S);
@@ -367,9 +371,9 @@ function selectCiv(k){sel=k;const e=G.els[k],s=CIV.st[k]||{},l=civLvl(k);const s
 async function saveCiv(k){const nv={};$('#det').querySelectorAll('[data-cf]').forEach(i=>{if(i.value)nv[i.dataset.cf]=i.value});const old=CIV.st[k];CIV.st[k]=nv;
  try{await sb('tyb_civil',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'current',data:CIV,updated_at:new Date().toISOString()})});toast('Saved '+G.els[k].c);refresh();selectCiv(k)}
  catch(e){if(old)CIV.st[k]=old;else delete CIV.st[k];toast('Not saved — sign in as admin')}}
-function clist(){const ks=Object.keys(G.els).filter(isCiv).sort((a,b)=>('NWSE'.indexOf(G.els[a].side)-'NWSE'.indexOf(G.els[b].side))||a.localeCompare(b));
- $('#ctb').innerHTML=ks.map(k=>{const e=G.els[k],s=CIV.st[k]||{},l=civLvl(k);return `<tr data-k="${k}"><td class="code">${esc(e.c)}</td><td>${SIDEN[e.side]}</td><td>${esc((e.s||[])[0]||'')}</td><td><span class="dot" style="background:${CV['c'+l]}"></span>${l?CST[l-1][1]:'Not started'}</td>${CST.map(([f])=>`<td dir="ltr">${esc(s[f]||'')}</td>`).join('')}</tr>`}).join('');
- $('#csum').innerHTML=['N','W','S','E'].map(sd=>{const a=ks.filter(k=>G.els[k].side===sd);return `<div class="card"><b>${SIDEN[sd]}${sd==='W'?' (transformers)':''}</b><div class="sub">${a.length} parts · poured ${a.filter(k=>civLvl(k)>=4).length} · backfilled ${a.filter(k=>civLvl(k)>=6).length}</div></div>`}).join('')}
+function clist(){const ks=Object.keys(G.els).filter(isCiv).sort((a,b)=>CGRP(a).localeCompare(CGRP(b))||('NWSE'.indexOf(G.els[a].side)-'NWSE'.indexOf(G.els[b].side))||a.localeCompare(b));
+ $('#ctb').innerHTML=ks.map(k=>{const e=G.els[k],s=CIV.st[k]||{},l=civLvl(k);return `<tr data-k="${k}"><td class="code">${esc(e.c)}</td><td>${CGN[CGRP(k)]}</td><td>${SIDEN[e.side]}</td><td>${esc((e.s||[])[0]||'')}</td><td><span class="dot" style="background:${CV['c'+l]}"></span>${l?CST[l-1][1]:'Not started'}</td>${CST.map(([f])=>`<td dir="ltr">${esc(s[f]||'')}</td>`).join('')}</tr>`}).join('');
+ $('#csum').innerHTML=Object.entries(CGN).map(([g,n])=>{const a=ks.filter(k=>CGRP(k)===g);return `<div class="card"><b>${n}</b><div class="sub">${a.length} parts · poured ${a.filter(k=>civLvl(k)>=4).length} · backfilled ${a.filter(k=>civLvl(k)>=6).length}</div></div>`}).join('')+['N','W','S','E'].map(sd=>{const a=ks.filter(k=>CGRP(k)==='bwf'&&G.els[k].side===sd);return `<div class="card"><b>BW foundation · ${SIDEN[sd]}${sd==='W'?' (transformers)':''}</b><div class="sub">${a.length} parts · poured ${a.filter(k=>civLvl(k)>=4).length} · backfilled ${a.filter(k=>civLvl(k)>=6).length}</div></div>`}).join('')}
 $('#ctb').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r)selectCiv(r.dataset.k)});
 function select(k){if(isCiv(k))return selectCiv(k);sel=k;const e=G.els[k]||{c:(D.st[k]||{}).code||k,t:'other',m:[],s:[]};const s=D.st[k]||{};const st=stOf(k);
  const sh=[...new Set(e.m.map(m=>m.p))].map(p=>G.sheets.find(x=>x.p===p)).filter(Boolean);
@@ -472,16 +476,17 @@ function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(i
  $('#m3ctl').addEventListener('input',()=>{paint3();if(SEC()!=='civil')kpis()});paint3()}
 function inFloor(u,f){if(f==='all')return true;if(u.t==='col')return true;const F=FLOORS[+f],lo=f==='0'?-4:F.z-0.45,hi=f==='2'?99:FLOORS[+f+1].z-0.01;return u.top>lo+0.3&&u.bot<hi}
 function paint3(){if(!T3)return;const CIVS=SEC()==='civil',gnd=$('#c3gnd').checked,pre=$('#c3pre').checked;if(T3.AS)T3.AS.visible=CIVS?gnd:$('#asph').checked;if(T3.gnd){T3.gnd.visible=!CIVS||gnd}
- const con={};$('#m3civ').querySelectorAll('[data-c]').forEach(c=>con[c.dataset.c]=c.checked);const on={};$('#m3ctl').querySelectorAll('[data-t]').forEach(c=>on[c.dataset.t]=c.checked);const gh=$('#ghost').checked,cut=+$('#cut').value,fl=$('#flr').value;
+ const con={},gon={};$('#m3civ').querySelectorAll('[data-c]').forEach(c=>con[c.dataset.c]=c.checked);$('#m3civ').querySelectorAll('[data-g]').forEach(c=>gon[c.dataset.g]=c.checked);const on={};$('#m3ctl').querySelectorAll('[data-t]').forEach(c=>on[c.dataset.t]=c.checked);const gh=$('#ghost').checked,cut=+$('#cut').value,fl=$('#flr').value;
  for(const m of T3.meshes){const u=m.userData,k=u.k,c=col(k);const pend=c==='nc'||c==='x'||c==='none';const sw=u.t==='sw';
-  if(isCiv(k)){m.visible=CIVS&&!!con[u.t];m.material.color.set(HEX[c]);m.material.opacity=k===sel?1:u.t==='cb'?.55:c==='c0'?.5:.9;m.children[0].material.color.set(k===sel?0x000000:0x333333);m.children[0].material.opacity=k===sel?1:.45;continue}
+  if(isCiv(k)){m.visible=CIVS&&!!con[u.t]&&!!gon[CGRP(k)];m.material.color.set(HEX[c]);m.material.opacity=k===sel?1:u.t==='cb'?.55:c==='c0'?.5:.9;m.children[0].material.color.set(k===sel?0x000000:0x333333);m.children[0].material.opacity=k===sel?1:.45;continue}
   if(CIVS){m.visible=pre&&on[u.t]!==false&&u.bot<cut;m.material.color.set(0xb9bcc1);m.material.opacity=.13;m.children[0].material.opacity=.12;continue}
   m.visible=on[u.t]&&!(gh&&pend)&&u.bot<cut&&inFloor(u,fl);
   m.material.color.set(sw?shade(HEX[c],.6):HEX[c]);m.material.opacity=k===sel?1:pend?(sw?.45:.28):.92;
   m.children[0].material.color.set(k===sel?0x000000:sw?0x1a1a1a:0x333333);m.children[0].material.opacity=k===sel?1:sw?.8:.35}}
 // ---------- work-package sections (Precast / Concrete Works)
 const CIVIL=[['Boundary wall foundation','C-035 · grade beam / retaining wall'],['Power transformer foundations','C-027 · incl. steel gratings'],['Firewall foundations','C-034 · EA-1119459'],['GIB foundation','C-036'],['Auxiliary transformer foundation','C-032'],['Transformer cable tunnels','2050 mm tunnels · EA-1119459'],['Lighting poles & lightning mast foundations','C-047'],['Walkway around the building','C-015 · steps, ramps, sidewalk'],['Water tank foundation','C-037'],['Manholes, duct banks & trenches','C-044'],['Septic tank & soak pit','C-039']];
-function civg(){$('#civg').innerHTML=CIVIL.map((c,i)=>i===0?`<div class="card act" id="civ1"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])} · EA-1119454 Rev B</small><br><span class="st">Active — ${G?Object.keys(G.els).filter(isCiv).filter(k=>civLvl(k)>=4).length:0} / ${G?Object.keys(G.els).filter(isCiv).length:0} poured</span></div>`:`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Planned</span></div>`).join('');const a=$('#civ1');if(a)a.onclick=()=>{view('drawings');openSheet(41)}}civg();
+function civg(){const cnt=g=>{if(!G)return'';const a=Object.keys(G.els).filter(isCiv).filter(k=>CGRP(k)===g);return `${a.filter(k=>civLvl(k)>=4).length} / ${a.length} poured`};const ACT={0:['bwf',41,'EA-1119454 Rev B'],1:['tr',45,'EA-1119450 IFC']};
+ $('#civg').innerHTML=CIVIL.map((c,i)=>ACT[i]?`<div class="card act" data-op="${ACT[i][1]}"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])} · ${ACT[i][2]}</small><br><span class="st">Active — ${cnt(ACT[i][0])}</span></div>`:i===5?`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Included in item 2</span></div>`:i===0?`<div class="card act" id="civ1"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])} · EA-1119454 Rev B</small><br><span class="st">Active — ${G?Object.keys(G.els).filter(isCiv).filter(k=>civLvl(k)>=4).length:0} / ${G?Object.keys(G.els).filter(isCiv).length:0} poured</span></div>`:`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Planned</span></div>`).join('');$('#civg').querySelectorAll('[data-op]').forEach(a=>a.onclick=()=>{view('drawings');openSheet(+a.dataset.op)})}civg();
 function section(s){document.body.dataset.sec=s;document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));$('#det').classList.remove('on');sel=null;const f=G&&G.sheets.find(x=>(x.pkg||'precast')===s);if(f)openSheet(f.p);view(s==='civil'?'civil':'drawings');refresh()}
 document.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>section(b.dataset.s));
 $('#m3fs').onclick=()=>{const b=$('#m3');b.classList.toggle('fs');$('#m3fs').textContent=b.classList.contains('fs')?'✕ Exit full screen':'⛶ Full screen'};
