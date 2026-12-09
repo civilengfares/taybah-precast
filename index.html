@@ -253,10 +253,17 @@ const KLAB={col:'Columns',sw:'Shear walls',wall:'External walls',iwall:'Internal
 function kpiFilter(){
  if(CURV==='model'){const cs=[...$('#m3ctl').querySelectorAll('[data-t]')],on=cs.filter(c=>c.checked).map(c=>c.dataset.t);
   if(on.length&&on.length<cs.length)return{set:new Set(on),label:on.map(t=>KLAB[t]||t).join(' + ')}}
- if(CURV==='list'){const ft=$('#ft').value;if(ft)return{set:new Set(ft==='wall'?['wall','iwall']:[ft]),label:TN[ft]||ft}}
+ if(CURV==='list'){const ft=$('#ft').value;if(ft)return{set:new Set(ft==='wall'?['wall','iwall','sw']:[ft]),label:ft==='wall'?'Walls (incl. shear walls, as in the report)':(TN[ft]||ft)}}
  return null}
 function kpis(){const F=kpiFilter();let T=D.summ.find(r=>/TOTAL/i.test(r.n));const cnt=v=>({tot:v.length,cast:v.filter(x=>isD(x.cast)).length,dl:v.filter(x=>isD(x.dl)).length,inst:v.filter(x=>isD(x.inst)).length});
- if(F)T=cnt(Object.entries(D.st).filter(([k])=>F.set.has(kt(k))).map(e=>e[1]));
+ if(F){const S=F.set,row=n=>(D.summ||[]).find(r=>r.n===n&&r.tot),add=(a,b)=>({tot:a.tot+b.tot,cast:a.cast+(b.cast||0),dl:a.dl+(b.dl||0),inst:a.inst+(b.inst||0)});
+  let acc={tot:0,cast:0,dl:0,inst:0};const left=new Set(S);
+  // whole report categories → use the report's own SUMMARY figures so they match the Excel exactly
+  const cats=[[['col'],'Columns'],[['beam'],'Beams'],[['dt'],'Double Tees'],[['stair'],'Staircase'],[['hcs'],'HCS'],[['wall','iwall','sw'],'Walls']];
+  for(const[ts,n]of cats){const r=row(n);if(r&&ts.every(t=>left.has(t))){acc=add(acc,r);ts.forEach(t=>left.delete(t))}}
+  if(left.size)acc=add(acc,cnt(Object.entries(D.st).filter(([k])=>left.has(kt(k))).map(e=>e[1])));
+  T=acc;
+  if(['wall','iwall'].some(t=>S.has(t))&&!(S.has('wall')&&S.has('iwall')&&S.has('sw')))F.label+=' — report "Walls" also includes shear walls'}
  else if(!T||!T.tot)T=cnt(Object.values(D.st));
  const k=(lab,v,t,c)=>`<div class="kpi"><b>${v} <small style="font-size:13px;color:var(--mute)">/ ${t}</small></b><span>${lab} · ${t?Math.round(v/t*100):0}%</span><i><em style="width:${t?v/t*100:0}%;background:${c}"></em></i></div>`;
  $('#kpis').innerHTML=k('Cast',T.cast,T.tot,'var(--ca)')+k('Delivered',T.dl,T.tot,'var(--dl)')+k('Installed',T.inst,T.tot,'var(--in)');
