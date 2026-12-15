@@ -589,7 +589,7 @@ async function saveEdit(k){let created=false;if(!D.st[k]&&BTK(k)){D.st[k]={code:
  if(nv.dl&&!nv.cast)return toast('Enter the cast date before the delivery date');if(nv.inst&&!nv.dl)return toast('Enter the delivery date before the installation date');
  const ent={date:new Date().toISOString().slice(0,10),at:new Date().toISOString(),file:'Manual edit: '+s.code,n:[0,0,0],cast:[],dl:[],inst:[]};
  ['cast','dl','inst'].forEach((f,i)=>{if(nv[f]&&nv[f]!==s[f]){ent[f].push(k);ent.n[i]++}});
- const old={cast:s.cast,dl:s.dl,inst:s.inst},oldMan=s.man?{...s.man}:undefined;Object.assign(s,nv);s.man=Object.assign({},s.man);['cast','dl','inst'].forEach(f=>{if(nv[f]!==old[f])s.man[f]=true});
+ const old={cast:s.cast,dl:s.dl,inst:s.inst},oldMan=s.man?{...s.man}:undefined;Object.assign(s,nv);s.man=Object.assign({},s.man);['cast','dl','inst'].forEach(f=>{if((nv[f]||null)!==(old[f]||null)){if(nv[f])s.man[f]=true;else delete s.man[f]}});
  const SN=SUMN[s.sheet],rows=(D.summ||[]).filter(r=>r.n===SN||/TOTAL/i.test(r.n)),oldSumm=JSON.stringify(D.summ);
  for(const f of['cast','dl','inst']){const d=(isD(nv[f])?1:0)-(isD(old[f])?1:0);if(d&&SN)rows.forEach(r=>{if(typeof r[f]==='number')r[f]+=d})}
  try{await sb('tyb_current',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'current',data:D,report_date:String(D.date),updated_at:new Date().toISOString()})});
@@ -656,7 +656,7 @@ function keepManual(prev,nd){const kept=[];if(!prev||!prev.st)return kept;
  for(const[k,p]of Object.entries(prev.st)){if(!p.man)continue;const fs=Object.keys(p.man).filter(f=>p.man[f]);if(!fs.length)continue;
   let n=nd.st[k];if(!n){nd.st[k]=n={...p};continue}
   const SN=SUMN[n.sheet],rows=(nd.summ||[]).filter(r=>r.n===SN||/TOTAL/i.test(r.n));
-  for(const f of fs){if((n[f]||null)===(p[f]||null))continue;kept.push({k,code:n.code,f,xl:n[f]||null,page:p[f]||null});
+  for(const f of fs){if(!p[f]&&n[f]){delete p.man[f];continue}if((n[f]||null)===(p[f]||null))continue;kept.push({k,code:n.code,f,xl:n[f]||null,page:p[f]||null});
    const d=(isD(p[f])?1:0)-(isD(n[f])?1:0);if(d&&SN)rows.forEach(r=>{if(typeof r[f]==='number')r[f]+=d});n[f]=p[f]}
   n.man={...p.man}}
  return kept}
