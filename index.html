@@ -227,6 +227,8 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
         <label><input type="checkbox" data-t="hcs" checked> HCS slabs</label>
         <label><input type="checkbox" data-t="dt" checked> Double Tee</label>
         <label><input type="checkbox" data-t="stair" checked> Stairs</label>
+        <label><input type="checkbox" data-t="cp" checked> Canopies <small class="code" style="color:var(--mute)">CP15C</small></label>
+        <label><input type="checkbox" data-t="sc" checked> Scupper boxes <small class="code" style="color:var(--mute)">SC10C</small></label>
         <label><input type="checkbox" data-t="fw" checked> Firewalls</label>
         <b style="margin-top:4px">Boundary wall</b>
         <label><input type="checkbox" data-t="bw" checked> Precast panels</label>
@@ -294,7 +296,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
 <script>
 {
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TN={col:'Column',sw:'Shear wall',wall:'Wall panel',beam:'Beam',hcs:'HCS',dt:'Double Tee',stair:'Stair',fw:'Firewall',bw:'Boundary wall panel',bcol:'Boundary column',other:'Other'};
+const TN={col:'Column',sw:'Shear wall',wall:'Wall panel',beam:'Beam',hcs:'HCS',dt:'Double Tee',stair:'Stair',cp:'Canopy slab',sc:'Scupper box',fw:'Firewall',bw:'Boundary wall panel',bcol:'Boundary column',other:'Other'};
 const SC={nc:'Not cast',ca:'Cast (at factory)',dl:'Delivered to site',in:'Installed',x:'Not in report'};
 const CV={nc:'var(--nc)',ca:'var(--ca)',dl:'var(--dl)',in:'var(--in)',x:'var(--na)'};
 const HEX={nc:'#d9412b',ca:'#e9a100',dl:'#2f6fd6',in:'#1e9e58',x:'#b9bcc1',none:'#d8d7d2'};CV.none='#d8d7d2';
@@ -322,7 +324,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';cl
 // ---------- KPIs
 let CURV='drawings';
 const kt=k=>{const t=typeOf(k);return t==='wall'&&/W15/i.test(k)?'iwall':t};
-const KLAB={col:'Columns',sw:'Shear walls',wall:'External walls',iwall:'Internal walls',beam:'Beams',hcs:'HCS slabs',dt:'Double Tee',stair:'Stairs',fw:'Firewalls',bw:'Boundary wall panels',bcol:'Boundary columns'};
+const KLAB={col:'Columns',sw:'Shear walls',wall:'External walls',iwall:'Internal walls',beam:'Beams',hcs:'HCS slabs',dt:'Double Tee',stair:'Stairs',cp:'Canopies',sc:'Scupper boxes',fw:'Firewalls',bw:'Boundary wall panels',bcol:'Boundary columns'};
 function kpiFilter(){
  if(CURV==='model'){const cs=[...$('#m3ctl').querySelectorAll('[data-t]')],on=cs.filter(c=>c.checked).map(c=>c.dataset.t);
   if(on.length&&on.length<cs.length)return{set:new Set(on),label:on.map(t=>KLAB[t]||t).join(' + ')}}
@@ -402,7 +404,7 @@ function select(k){if(isCiv(k))return selectCiv(k);sel=k;const e=G.els[k]||{c:(D
  $('#det').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{view('drawings');openSheet(+b.dataset.p,k)});
  drawOv();paint3()}
 // ---------- list & summary
-const TYPES=['col','sw','wall','beam','hcs','dt','stair','fw','bw','bcol'];
+const TYPES=['col','sw','wall','beam','hcs','dt','stair','cp','sc','fw','bw','bcol'];
 $('#ft').innerHTML+=TYPES.map(t=>`<option value="${t}">${TN[t]}</option>`).join('');
 function allKeys(){return [...new Set([...Object.keys(D.st),...Object.keys(G.els)])]}
 function typeOf(k){if(G.els[k])return G.els[k].t;const s=(D.st[k]||{}).sheet||'';return{Columns:'col',Beams:'beam',WALL:/SW/.test(k)?'sw':'wall',DTS:'dt',STAIR:'stair',HCS:'hcs',FIREWALL:'fw','B.WALL':'bw','B.COL':'bcol'}[s]||'other'}
@@ -517,7 +519,7 @@ function refresh(){if(G){clist();civg()}daily();legend();kpis();sheetList();draw
 let LASTNEW=null,UPLOGS=[];
 function actDates(){const c={};for(const s of Object.values(D.st))for(const f of['cast','dl','inst'])if(isD(s[f])){c[s[f]]=c[s[f]]||{cast:0,dl:0,inst:0};c[s[f]][f]++}return c}
 function dayLists(d){const r={cast:[],dl:[],inst:[]};for(const[k,s]of Object.entries(D.st))for(const f of['cast','dl','inst'])if(s[f]===d)r[f].push(k);return r}
-const TORD=['col','sw','wall','beam','hcs','dt','stair','fw','bw','bcol','other'];
+const TORD=['col','sw','wall','beam','hcs','dt','stair','cp','sc','fw','bw','bcol','other'];
 function grp(keys){const g={};for(const k of keys){const t=typeOf(k);(g[t]=g[t]||[]).push(k)}return TORD.filter(t=>g[t]).map(t=>[t,g[t].sort()])}
 const chips=keys=>keys.map(k=>`<button class="chip code" data-k="${esc(k)}">${esc((D.st[k]||{}).code||k)}</button>`).join('');
 function daily(){if(!D)return;const A=actDates();const ds=Object.keys(A).sort();if(!DAY||!isD(DAY))DAY=ds.filter(d=>d<=D.date).slice(-1)[0]||ds.slice(-1)[0]||D.date;
