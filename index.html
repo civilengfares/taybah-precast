@@ -141,10 +141,10 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
 @media(max-width:900px){.fwrap{grid-template-columns:1fr}}
 .fbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .fplan svg{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
-.fg{stroke:#c9ccd1;stroke-width:25;stroke-dasharray:180 120}.fgt{font-size:420px;fill:#8a8f98;text-anchor:middle;font-family:inherit}
-.froom{cursor:pointer}.froom polygon{stroke:#333;stroke-width:40}.froom.sel polygon{stroke:#111;stroke-width:120}
-.fwall{stroke-width:200;stroke-linecap:square}.frt{font-size:470px;text-anchor:middle;font-weight:600;fill:#222;pointer-events:none}.frp{font-size:620px;text-anchor:middle;font-weight:700;fill:#111;pointer-events:none}
-.frt.sm{font-size:330px}.frp.sm{font-size:420px}
+.fg{stroke:#c9ccd1;stroke-width:.025;stroke-dasharray:.18 .12}.fgt{font-size:.42px;fill:#8a8f98;text-anchor:middle;font-family:inherit}
+.froom{cursor:pointer}.froom polygon{stroke:#333;stroke-width:.04}.froom.sel polygon{stroke:#111;stroke-width:.12}
+.fwall{stroke-width:.2;stroke-linecap:square}.frt{font-size:.47px;text-anchor:middle;font-weight:600;fill:#222;pointer-events:none}.frp{font-size:.62px;text-anchor:middle;font-weight:700;fill:#111;pointer-events:none}
+.frt.sm{font-size:.3px}.frp.sm{font-size:.4px}
 #froom{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel);max-height:78vh;overflow:auto}
 #froom h3{margin:0 0 2px;display:flex;justify-content:space-between}
 .fgrp{border-top:3px solid var(--c);margin-top:10px;padding-top:6px}.fgrp h4{margin:0 0 6px;display:flex;gap:8px;align-items:center}.fgrp h4 span{color:var(--c);margin-inline-end:auto}
@@ -221,7 +221,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
 </nav>
 <main>
   <section class="view" id="v-fin"><div class="fin">
-    <div class="fbar"><b>Plan</b><button class="fbtn" data-ffl="B" aria-pressed="false">Basement</button><button class="fbtn" data-ffl="GF" aria-pressed="true">Ground floor</button><button class="fbtn" data-ffl="FF" aria-pressed="false">First floor</button>
+    <div class="fbar"><b>Plan</b><button class="fbtn" data-ffl="B" aria-pressed="false">Basement</button><button class="fbtn" data-ffl="GF" aria-pressed="true">Ground floor</button><button class="fbtn" data-ffl="FF" aria-pressed="false">First floor</button><button class="fbtn" data-ffl="R" aria-pressed="false">Roof</button>
       <select id="fgrp" aria-label="Work group shown on plan"></select>
       <label class="sub">Date for ticks <input type="date" id="fdate"></label>
       <span class="sub">Walls drawn thick: <span style="color:#d5d9df">■</span> not started <span style="color:#e9a100">■</span> in progress <span style="color:#1e9e58">■</span> complete</span></div>
@@ -608,6 +608,8 @@ function fStepAgg(list){// per-step % for a homogeneous list
  const st=fSteps(list[0]);return st.map((n,i)=>{let w=0,a=0;for(const it of list){const k=fW(it);w+=k;if(fDone(it)[i])a+=k}return[n,w?a/w:0]})}
 const fpc=v=>Math.round(v*1000)/10;
 function fPip(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function fLabel(P){let A=0,X=0,Y=0;for(let i=0;i<P.length;i++){const[a,b]=P[i],[c,d]=P[(i+1)%P.length],k=a*d-c*b;A+=k;X+=(a+c)*k;Y+=(b+d)*k}let x=X/(3*A),y=Y/(3*A);
+ if(!fPip(x,y,P)){let best=null;for(let i=0;i<P.length;i++)for(let j=0;j<P.length;j++){const px=(P[i][0]+P[j][0])/2,py=(P[i][1]+P[j][1])/2;if(fPip(px,py,P)){const d=Math.hypot(px-x,py-y);if(!best||d<best[2])best=[px,py,d]}}if(best){x=best[0];y=best[1]}}return[x,y]}
 function fCol(p){return p<=0?FHEX.none:p>=1?FHEX.done:FHEX.part}
 async function finLoad(){try{FC=await (await fetch('data/finish.json?v='+Date.now())).json()}catch(e){console.warn('finish catalogue',e);return}
  try{const r=await sb('tyb_finish?id=eq.current&select=data');if(r&&r[0]&&r[0].data&&r[0].data.st)FIN=r[0].data}catch(e){console.warn('load finish',e)}
@@ -618,7 +620,7 @@ function finDate(){return $('#fdate').value||new Date().toISOString().slice(0,10
 function finInit(){if(!FC||finInit.ok)return;finInit.ok=1;
  $('#fgrp').innerHTML='<option value="all">All works</option>'+FC.groups.map(([g,n])=>`<option value="${g}">${esc(n)}</option>`).join('');
  $('#frg').innerHTML='<option value="">All groups</option>'+FC.groups.map(([g,n])=>`<option value="${g}">${esc(n)}</option>`).join('');
- $('#frr').innerHTML='<option value="">All rooms</option>'+FC.rooms.map(r=>`<option value="${r.id}">${esc(r.n)}</option>`).join('')+'<option value="EXT">External areas</option>';
+ $('#frr').innerHTML='<option value="">All rooms</option>'+FC.rooms.map(r=>`<option value="${r.id}">${esc(r.n)}</option>`).join('');
  $('#fdate').value=new Date().toISOString().slice(0,10);
  $('#fgrp').onchange=e=>{FGRP=e.target.value;finPlan()};
  document.querySelectorAll('[data-ffl]').forEach(b=>b.onclick=()=>{FFL=b.dataset.ffl;if(FROOM&&(FC.rooms.find(r=>r.id===FROOM)||{}).fl!==FFL)FROOM=null;document.querySelectorAll('[data-ffl]').forEach(x=>x.setAttribute('aria-pressed',x===b));finPlan()});
@@ -626,24 +628,23 @@ function finInit(){if(!FC||finInit.ok)return;finInit.ok=1;
  $('#frepgen').onclick=finRep;$('#frepprint').onclick=()=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to print');w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Finishing Works — Progress Report</title><style>body{margin:0;background:#fff}'+$('#repcss').textContent+'</style></head><body><div id="repdoc">'+$('#frepdoc').innerHTML+'</div></body></html>');w.document.close();setTimeout(()=>{w.focus();w.print()},400)}}
 // ---- overview
 function finCards(){const g=FC.groups.map(([g,n,hx])=>{const L=fItems(g);if(!L.length)return'';const p=fAgg(L);
-  const steps=g==='new'?L.map(it=>[it.n,fPct(it)]):fStepAgg(L);const tot=L.reduce((s,it)=>s+(it.u==='m²'?it.q:0),0);
+  const steps=fStepAgg(L);const tot=L.reduce((s,it)=>s+(it.u==='m²'?it.q:0),0);
   return `<div class="fcard" style="--c:${hx}"><h3>${esc(n)}<b>${fpc(p)}%</b></h3><div class="rp-bar"><i style="width:${fpc(p)}%"></i></div>
   <p class="sub">${L.length} items${tot?` · ${Math.round(tot).toLocaleString()} m²`:''}</p>
   ${steps.map(([s,v])=>`<div class="fst"><span>${esc(s)}</span><div class="rp-bar"><i style="width:${fpc(v)}%"></i></div><em>${fpc(v)}%</em></div>`).join('')}</div>`}).join('');
  $('#fcards').innerHTML=g}
-function finPlan(){if(!FC)return;const rooms=FC.rooms.filter(r=>r.fl===FFL),pad=1500,W=38860,H=FFL==='B'?5000:22560;
- const items=it=>FC.items.filter(x=>x.room===it&&(FGRP==='all'||x.g===FGRP));
- let s=`<svg viewBox="${-pad} ${-pad} ${W+2*pad} ${H+2*pad}" class="fplan" role="img" aria-label="Floor plan ${FFL}">`;
- // grid
- for(const[k,x]of Object.entries(FC.X))s+=`<line x1="${x}" y1="-700" x2="${x}" y2="${H+300}" class="fg"/><text x="${x}" y="-850" class="fgt">${k}</text>`;
- for(const[k,y]of Object.entries(FC.Y))if(y<=H)s+=`<line x1="-700" y1="${y}" x2="${W+300}" y2="${y}" class="fg"/><text x="-1000" y="${y+250}" class="fgt">${k}</text>`;
- for(const r of rooms){const L=items(r.id),p=L.length?fAgg(L):null;
-  const pts=r.poly.map(q=>q.join(',')).join(' ');
+function finPlan(){if(!FC)return;const vis=r=>r.poly&&(r.fl===FFL||(r.id.startsWith('ST')&&FFL!=='R'));const rooms=FC.rooms.filter(vis);
+ const xs=rooms.flatMap(r=>r.poly.map(p=>p[0])),ys=rooms.flatMap(r=>r.poly.map(p=>p[1]));const pad=1.6,x0=Math.min(-0.5,...xs)-pad,y0=Math.min(-0.5,...ys)-pad,W=Math.max(39.5,...xs)+pad-x0,H=Math.max(...ys)+pad-y0;
+ const items=id=>FC.items.filter(x=>x.room===id&&(FGRP==='all'||x.g===FGRP));
+ let s=`<svg viewBox="${x0} ${y0} ${W} ${H}" class="fplan" role="img" aria-label="Plan ${FFL}">`;
+ for(const[k,x]of Object.entries(FC.X))s+=`<line x1="${x}" y1="${y0+0.9}" x2="${x}" y2="${y0+H-0.3}" class="fg"/><text x="${x}" y="${y0+0.75}" class="fgt">${k}</text>`;
+ for(const[k,y]of Object.entries(FC.Y))if(y<=y0+H)s+=`<line x1="${x0+0.9}" y1="${y}" x2="${x0+W-0.3}" y2="${y}" class="fg"/><text x="${x0+0.5}" y="${y+0.18}" class="fgt">${k}</text>`;
+ for(const r of rooms){const L=items(r.id),p=L.length?fAgg(L):null;const pts=r.poly.map(q=>q.join(',')).join(' ');
   s+=`<g class="froom${FROOM===r.id?' sel':''}" data-r="${r.id}"><polygon points="${pts}" style="fill:${p==null?'#f3f4f6':fCol(p)};fill-opacity:${p==null?1:.18+.5*p}"/>`;
-  const cx=r.poly.reduce((a,q)=>a+q[0],0)/r.poly.length,cy=r.poly.reduce((a,q)=>a+q[1],0)/r.poly.length,small=r.a<40;
-  s+=`<g class="fws">`+L.filter(x=>x.seg).map(w=>{let[[a,b],[c,d]]=w.seg;const L2=Math.hypot(c-a,d-b),nx=-(d-b)/L2,ny=(c-a)/L2,o=200,mx=(a+c)/2,my=(b+d)/2,sg=fPip(mx+nx*o,my+ny*o,r.poly)?1:-1,ex=(c-a)/L2*200,ey=(d-b)/L2*200;
-   a+=nx*o*sg+ex;b+=ny*o*sg+ey;c+=nx*o*sg-ex;d+=ny*o*sg-ey;return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="fwall" style="stroke:${fCol(fPct(w))}"><title>${esc(w.n)} — ${fpc(fPct(w))}%</title></line>`}).join('')+'</g>';
-  s+=`<text x="${cx}" y="${cy}" class="frt${small?' sm':''}">${esc(r.n)}</text>${p==null?'':`<text x="${cx}" y="${cy+(small?520:900)}" class="frp${small?' sm':''}">${fpc(p)}%</text>`}</g>`}
+  s+=`<g class="fws">`+L.filter(x=>x.seg).map(w=>{let[[a,b],[c,d]]=w.seg;const L2=Math.hypot(c-a,d-b)||1,nx=-(d-b)/L2,ny=(c-a)/L2,o=.16,mx=(a+c)/2,my=(b+d)/2,sg=fPip(mx+nx*o,my+ny*o,r.poly)?1:-1,ex=(c-a)/L2*.16,ey=(d-b)/L2*.16;
+   a+=nx*o*sg+ex;b+=ny*o*sg+ey;c+=nx*o*sg-ex;d+=ny*o*sg-ey;return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="fwall" style="stroke:${fCol(fPct(w))}"><title>${esc(w.n)} — ${w.q} m² — ${fpc(fPct(w))}%</title></line>`}).join('')+'</g>';
+  const[cx,cy]=fLabel(r.poly),small=r.a<40;
+  s+=`<text x="${cx}" y="${cy}" class="frt${small?' sm':''}">${esc(r.n)}</text>${p==null?'':`<text x="${cx}" y="${cy+(small?.55:.95)}" class="frp${small?' sm':''}">${fpc(p)}%</text>`}</g>`}
  s+='</svg>';$('#fplan').innerHTML=s;
  $('#fplan').querySelectorAll('.froom').forEach(g=>g.onclick=()=>{FROOM=g.dataset.r;finPlan();finRoom()});
  finRoom()}
@@ -657,30 +658,30 @@ function finWire(root){root.querySelectorAll('.fchip').forEach(b=>b.onclick=()=>
 function finRoom(){const el=$('#froom');if(!FROOM){el.innerHTML='<p class="sub">Click a room on the plan to see its walls, ceiling, floor, doors and fittings.</p>';return}
  const r=FC.rooms.find(x=>x.id===FROOM)||{n:'External areas',id:'EXT'},L=FC.items.filter(x=>x.room===FROOM);
  const by={};L.forEach(it=>(by[it.g]=by[it.g]||[]).push(it));
- el.innerHTML=`<h3>${esc(r.n)} <b>${fpc(fAgg(L))}%</b></h3>${r.a?`<p class="sub">${r.a} m² floor · clear height ≈ ${r.h} m (approx.)</p>`:''}`+
+ el.innerHTML=`<h3>${esc(r.n)} <b>${fpc(fAgg(L))}%</b></h3>${r.a?`<p class="sub">${r.a} m² ${r.fl==='R'?'roof':'floor'} · levels ${r.z0>=0?'+':''}${r.z0} → ${r.z1>=0?'+':''}${r.z1}</p>`:''}`+
  FC.groups.filter(([g])=>by[g]).map(([g,n,hx])=>`<div class="fgrp" style="--c:${hx}"><h4>${esc(n)} <span>${fpc(fAgg(by[g]))}%</span>
-  ${SESSION&&g!=='new'?`<select data-bulk="${g}|${FROOM}" aria-label="Mark a step done for the whole room"><option value="">Mark all…</option>${fSteps(by[g][0]).map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join('')}</select>`:''}</h4>
-  ${by[g].map(it=>`<div class="fit"><div><b>${esc(it.n)}</b><span class="sub">${esc(it.spec)}${it.u==='m²'&&it.q?` · ${it.q} m²`:''}</span></div>${finChips(it)}</div>`).join('')}</div>`).join('');
+  ${SESSION?`<select data-bulk="${g}|${FROOM}" aria-label="Mark a step done for the whole room"><option value="">Mark all…</option>${fSteps(by[g][0]).map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join('')}</select>`:''}</h4>
+  ${by[g].map(it=>`<div class="fit"><div><b>${esc(it.n)}</b><span class="sub">${esc(it.spec)}${it.u==='m²'&&it.q?` · <b>${it.q} m²</b>`:''}${it.calc?` (${esc(it.calc)})`:''}</span></div>${finChips(it)}</div>`).join('')}</div>`).join('');
  finWire(el)}
 // ---- register
 function finList(){if(!FC)return;const g=$('#frg').value,rm=$('#frr').value,s=$('#frs').value,q=$('#frq').value.trim().toLowerCase();
  const L=FC.items.filter(it=>(!g||it.g===g)&&(!rm||it.room===rm)&&(!q||(it.n+' '+it.spec+' '+it.id).toLowerCase().includes(q))&&(!s||(s==='done'?fPct(it)>=1:s==='none'?fPct(it)<=0:fPct(it)>0&&fPct(it)<1)));
  const RN=Object.fromEntries(FC.rooms.map(r=>[r.id,r.n]));RN.EXT='External areas';
  $('#fsum').innerHTML=`${L.length} items · ${fpc(fAgg(L))}% complete${SESSION?' · click a step to mark it done on the selected date, click again to clear':''}`;
- $('#ftb').innerHTML=L.map(it=>`<tr><td>${esc(RN[it.room]||it.room)}</td><td>${esc((FC.groups.find(x=>x[0]===it.g)||[])[1]||it.g)}</td><td><b>${esc(it.n)}</b><div class="sub">${esc(it.spec)}</div></td><td class="num">${it.q?it.q:''} ${it.q?it.u:''}</td><td>${finChips(it)}</td><td class="num"><b>${fpc(fPct(it))}%</b></td></tr>`).join('')||'<tr><td colspan="6" class="sub">No items match.</td></tr>';
+ $('#ftb').innerHTML=L.map(it=>`<tr><td>${esc(RN[it.room]||it.room)}</td><td>${esc((FC.groups.find(x=>x[0]===it.g)||[])[1]||it.g)}</td><td><b>${esc(it.n)}</b><div class="sub">${esc(it.spec)}${it.calc?' · '+esc(it.calc):''}</div></td><td class="num">${it.q?it.q:''} ${it.q?it.u:''}</td><td>${finChips(it)}</td><td class="num"><b>${fpc(fPct(it))}%</b></td></tr>`).join('')||'<tr><td colspan="6" class="sub">No items match.</td></tr>';
  finWire($('#ftb'))}
 // ---- report
 function finRep(){const d=new Date().toISOString().slice(0,10),L=FC.items,p=fAgg(L);
- const grp=FC.groups.map(([g,n,hx])=>{const G=fItems(g);if(!G.length)return'';const st=g==='new'?G.map(it=>[it.n,fPct(it)]):fStepAgg(G);
+ const grp=FC.groups.map(([g,n,hx])=>{const G=fItems(g);if(!G.length)return'';const st=fStepAgg(G);
   return `<section class="rp-s" style="--c:${hx}"><h2><span>${esc(n)}</span><span>${fpc(fAgg(G))}%</span></h2><div class="rp-bt">${st.map(([s,v])=>`<div><span>${esc(s)}</span><div class="rp-bar"><i style="width:${fpc(v)}%"></i></div><em>${fpc(v)}%</em></div>`).join('')}</div></section>`}).join('');
- const rows=FC.rooms.concat([{id:'EXT',n:'External areas'}]).map(r=>{const R=FC.items.filter(x=>x.room===r.id);if(!R.length)return'';const c=g=>{const X=R.filter(x=>x.g===g);return X.length?fpc(fAgg(X))+'%':'—'};
+ const rows=FC.rooms.map(r=>{const R=FC.items.filter(x=>x.room===r.id);if(!R.length)return'';const c=g=>{const X=R.filter(x=>x.g===g);return X.length?fpc(fAgg(X))+'%':'—'};
   return `<tr><td>${esc(r.n)}</td>${FC.groups.map(([g])=>`<td>${c(g)}</td>`).join('')}<td><b>${fpc(fAgg(R))}%</b></td></tr>`}).join('');
  $('#frepdoc').innerHTML=`<div class="rp"><div class="rp-h"><div><h1>Finishing Works — Progress Report</h1><p>Taybah 115/13.8 kV Substation · Status as of ${d}</p><p>Prepared by ${esc($('#repby')?$('#repby').value:'Tareg Al-Jaafari Contracting Co.')}</p></div></div>
  <div class="rp-k"><div style="--c:#1e9e58"><span>Overall finishing progress</span><b>${fpc(p)}%</b><div class="rp-bar"><i style="width:${fpc(p)}%"></i></div><span>${L.length} tracked items (area-weighted)</span></div></div>
  ${grp}<table class="rp-t"><thead><tr><th>Room / area</th>${FC.groups.map(([,n])=>`<th>${esc(n)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows}</tbody></table>
- <div class="rp-f"><span>Source: ${esc(FC.rev)}. Quantities are approximate (grid dimensions × clear height).</span></div></div>`}
+ <div class="rp-f"><span>Source: ${esc(FC.rev)}. Net areas: openings excluded, column/beam faces included.</span></div></div>`}
 function finKpis(){if(!FC){$('#kpis').innerHTML='';return}const k=(lab,g,cl)=>{const p=fAgg(fItems(g));return `<div class="kpi"><b>${fpc(p)}%</b><span>${lab}</span><i><em style="width:${fpc(p)}%;background:${cl}"></em></i></div>`};
- $('#kpis').innerHTML=k('Painting','paint','#e9a100')+k('Epoxy','epoxy','#2f6fd6')+k('Doors','door','#8a4fd1')+k('Tiles & sanitary','tilesan','#1e9e58');$('#kpif').textContent='Finishing works · area-weighted'}
+ $('#kpis').innerHTML=k('Painting','paint','#e9a100')+k('Epoxy','epoxy','#2f6fd6')+k('Doors','door','#8a4fd1')+k('Roof','roof','#0e7490')+k('Overall','all','#1e9e58');$('#kpif').textContent='Finishing works · area-weighted'}
 function finRefresh(){if(!FC||SEC()!=='fin')return;finCards();finPlan();finList()}
 
 finLoad();
