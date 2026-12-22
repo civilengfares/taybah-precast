@@ -25,22 +25,22 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
 .code{font-family:"IBM Plex Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;font-size:13px}
-header{padding:14px max(2vw,12px) 10px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:end;border-bottom:1px solid var(--line);background:var(--panel)}
-h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
-.sub{color:var(--mute);font-size:13px}
-.kpis{display:flex;gap:18px;flex-wrap:wrap;margin-inline-start:auto}
-.kpi b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
-.kpi span{font-size:12px;color:var(--mute)}
-.kpi i{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:4px;width:110px;overflow:hidden}
+header{padding:6px max(2vw,12px) 5px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:17px;line-height:1.1;margin:0;font-weight:700}
+.sub{color:var(--mute);font-size:11.5px}
+.kpis{display:flex;gap:16px;flex-wrap:wrap;margin-inline-start:auto}
+.kpi b{display:inline;font-size:17px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px;margin-inline-start:4px;color:var(--mute)}
+.kpi i{display:block;height:3px;border-radius:2px;background:var(--line);margin-top:2px;width:100px;overflow:hidden}
 .kpi i em{display:block;height:100%}
-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px max(2vw,12px);border-bottom:1px solid var(--line);background:var(--panel)}
+nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:4px max(2vw,12px);border-bottom:1px solid var(--line);background:var(--panel)}
 button,.btn,select,input{font:inherit;color:inherit}
-.tab,.mode,.btn{border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+.tab,.mode,.btn{border:1px solid var(--line);background:transparent;border-radius:7px;padding:3px 10px;min-height:30px;font-size:13.5px;cursor:pointer}
 .tab[aria-selected=true]{background:var(--acc);color:var(--panel);border-color:var(--acc)}
 .mode[aria-pressed=true]{background:light-dark(#fff,#2a2e33);border-color:var(--ink);font-weight:600}
 button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible{outline:2px solid var(--dl);outline-offset:2px}
-.sep{width:1px;height:28px;background:var(--line);margin:0 6px}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-inline-start:auto}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin-inline-start:auto}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-inline-end:5px;vertical-align:-1px}
 main{flex:1;display:flex;min-height:0;position:relative}
 .view{display:none;flex:1;min-height:0}.view.on{display:flex}
@@ -130,8 +130,8 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
  aside#det{position:absolute;inset-inline-end:0;inset-block:0;z-index:4;width:min(320px,92vw);box-shadow:0 0 30px #0004}
  .kpis{margin-inline-start:0}.legend{margin-inline-start:0;width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.sect{display:flex;gap:8px;padding:8px max(2vw,12px) 0;background:var(--panel)}
-.sbtn{font:inherit;font-size:16px;font-weight:600;padding:9px 18px;border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;background:transparent;color:var(--mute);cursor:pointer}
+.sect{display:flex;gap:0;margin-inline-end:4px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.sbtn{font:inherit;font-size:13.5px;font-weight:600;padding:4px 12px;min-height:30px;border:0;border-radius:0;background:transparent;color:var(--mute);cursor:pointer}
 .sbtn[aria-selected=true]{background:var(--acc);color:var(--panel);border-color:var(--acc)}
 body[data-sec=civil] .tab[data-sec=precast],body[data-sec=civil] .mode,body[data-sec=civil] #uplbtn,body[data-sec=civil] #m3pre,body:not([data-sec=civil]) .tab[data-sec=civil],body:not([data-sec=civil]) #m3civ{display:none!important}
 #v-civil.on,#v-clist.on{display:block;overflow:auto}
@@ -150,7 +150,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
 .m3ctl.min{padding:6px 10px;max-width:none}.m3ctl.min #m3body{display:none!important}.m3ctl.min .m3tog span{transform:rotate(-90deg)}.m3tog span{display:inline-block;transition:transform .15s}
 </style>
 <style id="repcss">#repdoc{background:#fff;color:#111}.rp{font-family:system-ui,Segoe UI,Arial,sans-serif;border:1px solid #ddd;border-radius:6px;padding:26px 30px}
-.rp-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1f3a5f;padding-bottom:10px;margin-bottom:14px}.rp-h h1{font-size:22px;margin:0;color:#1f3a5f}.rp-h .m{font-size:12px;color:#555;text-align:right;line-height:1.5}
+.rp-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1f3a5f;padding-bottom:10px;margin-bottom:14px}.rp-h h1{font-size:17px;margin:0;color:#1f3a5f}.rp-h .m{font-size:12px;color:#555;text-align:right;line-height:1.5}
 .rp-k{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 16px}.rp-k>div{border:1px solid #e2e2e2;border-top:5px solid var(--c);border-radius:6px;padding:10px 12px}.rp-k>div>b{font-size:30px;display:block;color:var(--c)}.rp-k>div>span{font-size:12px;color:#444}
 .rp-bar{height:8px;background:#eee;border-radius:4px;overflow:hidden;margin-top:6px}.rp-bar i{display:block;height:100%;background:var(--c)}
 .rp table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0 4px}.rp th,.rp td{border:1px solid #d9d9d9;padding:5px 7px;text-align:center}.rp th{background:#1f3a5f;color:#fff;font-weight:600}.rp td:first-child,.rp th:first-child{text-align:left}.rp tfoot td{font-weight:700;background:#f3f5f8}
@@ -169,11 +169,11 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
   </div>
   <div class="kpis" id="kpis"></div><div id="kpif" class="sub" style="font-size:12px;text-align:right;margin-top:-2px"></div>
 </header>
-<div class="sect" role="tablist" aria-label="Work package">
+<nav>
+  <div class="sect" role="tablist" aria-label="Work package">
   <button class="sbtn" data-s="precast" aria-selected="true">🏗 Precast</button>
   <button class="sbtn" data-s="civil" aria-selected="false">🧱 Concrete Works</button>
 </div>
-<nav>
   <button class="tab" role="tab" data-v="civil" data-sec="civil" aria-selected="false">Overview</button>
   <button class="tab" role="tab" data-v="drawings" aria-selected="true">Drawings</button>
   <button class="tab" role="tab" data-v="model" aria-selected="false">3D Model</button>
@@ -365,7 +365,7 @@ function kpiFilter(){
   if(on.length&&on.length<cs.length)return{set:new Set(on),label:on.map(t=>KLAB[t]||t).join(' + ')}}
  if(CURV==='list'){const ft=$('#ft').value;if(ft)return{set:new Set(ft==='wall'?['wall','iwall','sw']:[ft]),label:ft==='wall'?'Walls (incl. shear walls, as in the report)':(TN[ft]||ft)}}
  return null}
-function kpis(){if(SEC()==='civil'){const ks=Object.keys(G.els).filter(isCiv),n=ks.length,c=l=>ks.filter(k=>civLvl(k)>=l).length;const k=(lab,v,t,cl)=>`<div class="kpi"><b>${v} <small style="font-size:13px;color:var(--mute)">/ ${t}</small></b><span>${lab} · ${t?Math.round(v/t*100):0}%</span><i><em style="width:${t?v/t*100:0}%;background:${cl}"></em></i></div>`;
+function kpis(){if(SEC()==='civil'){const ks=Object.keys(G.els).filter(isCiv),n=ks.length,c=l=>ks.filter(k=>civLvl(k)>=l).length;const k=(lab,v,t,cl)=>`<div class="kpi"><b>${v} <small style="font-size:11px;color:var(--mute)">/ ${t}</small></b><span>${lab} · ${t?Math.round(v/t*100):0}%</span><i><em style="width:${t?v/t*100:0}%;background:${cl}"></em></i></div>`;
   $('#kpis').innerHTML=k('Excavated',c(1),n,CST[0][2])+k('Poured',c(4),n,CST[3][2])+k('Backfilled',c(6),n,CST[5][2]);$('#kpif').textContent='Concrete works · all active items';return}
  const F=kpiFilter();let T=D.summ.find(r=>/TOTAL/i.test(r.n));const cnt=v=>({tot:v.length,cast:v.filter(x=>isD(x.cast)).length,dl:v.filter(x=>isD(x.dl)).length,inst:v.filter(x=>isD(x.inst)).length});
  if(F){const S=F.set,row=n=>(D.summ||[]).find(r=>r.n===n&&r.tot),add=(a,b)=>({tot:a.tot+b.tot,cast:a.cast+(b.cast||0),dl:a.dl+(b.dl||0),inst:a.inst+(b.inst||0)});
@@ -378,7 +378,7 @@ function kpis(){if(SEC()==='civil'){const ks=Object.keys(G.els).filter(isCiv),n=
   T=acc;
   if(['wall','iwall'].some(t=>S.has(t))&&!(S.has('wall')&&S.has('iwall')&&S.has('sw')))F.label+=' — report "Walls" also includes shear walls'}
  else if(!T||!T.tot)T=cnt(Object.values(D.st));
- const k=(lab,v,t,c)=>`<div class="kpi"><b>${v} <small style="font-size:13px;color:var(--mute)">/ ${t}</small></b><span>${lab} · ${t?Math.round(v/t*100):0}%</span><i><em style="width:${t?v/t*100:0}%;background:${c}"></em></i></div>`;
+ const k=(lab,v,t,c)=>`<div class="kpi"><b>${v} <small style="font-size:11px;color:var(--mute)">/ ${t}</small></b><span>${lab} · ${t?Math.round(v/t*100):0}%</span><i><em style="width:${t?v/t*100:0}%;background:${c}"></em></i></div>`;
  $('#kpis').innerHTML=k('Cast',T.cast,T.tot,'var(--ca)')+k('Delivered',T.dl,T.tot,'var(--dl)')+k('Installed',T.inst,T.tot,'var(--in)');
  $('#kpif').textContent=F?'Showing: '+F.label:'All elements';
  $('#rdate').innerHTML='Report of <bdi dir="ltr">'+esc(D.date)+'</bdi>';$('#srcname').textContent=D.src||''}
