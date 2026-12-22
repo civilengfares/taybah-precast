@@ -88,6 +88,10 @@ aside#det.on{display:block}
 .dhead h2{margin:0;font-size:22px}
 .dpick{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .dpick input{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:42px}
+.repwrap{}#v-report{overflow:auto}#repwrap{width:100%;max-width:1100px;margin:0 auto;padding:16px}
+.repctl{background:var(--card,#fff);border:1px solid #ddd;border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.reprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.reprow label{font-size:13px;display:flex;gap:6px;align-items:center}.reprow input{font-size:14px;padding:5px 8px;min-width:220px}
+.btn.sm{padding:4px 10px;font-size:13px}.reptypes{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0 4px}.reptypes label{display:flex;gap:6px;align-items:center}
 .dkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:14px}
 .dkpi .card b{font-size:30px;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
 .dkpi .card span{color:var(--mute);font-size:13px}
@@ -145,6 +149,17 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
 .m3tog{font:inherit;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;padding:2px 0;cursor:pointer;color:inherit}
 .m3ctl.min{padding:6px 10px;max-width:none}.m3ctl.min #m3body{display:none!important}.m3ctl.min .m3tog span{transform:rotate(-90deg)}.m3tog span{display:inline-block;transition:transform .15s}
 </style>
+<style id="repcss">#repdoc{background:#fff;color:#111}.rp{font-family:system-ui,Segoe UI,Arial,sans-serif;border:1px solid #ddd;border-radius:6px;padding:26px 30px}
+.rp-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1f3a5f;padding-bottom:10px;margin-bottom:14px}.rp-h h1{font-size:22px;margin:0;color:#1f3a5f}.rp-h .m{font-size:12px;color:#555;text-align:right;line-height:1.5}
+.rp-k{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 16px}.rp-k>div{border:1px solid #e2e2e2;border-top:5px solid var(--c);border-radius:6px;padding:10px 12px}.rp-k>div>b{font-size:30px;display:block;color:var(--c)}.rp-k>div>span{font-size:12px;color:#444}
+.rp-bar{height:8px;background:#eee;border-radius:4px;overflow:hidden;margin-top:6px}.rp-bar i{display:block;height:100%;background:var(--c)}
+.rp table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0 4px}.rp th,.rp td{border:1px solid #d9d9d9;padding:5px 7px;text-align:center}.rp th{background:#1f3a5f;color:#fff;font-weight:600}.rp td:first-child,.rp th:first-child{text-align:left}.rp tfoot td{font-weight:700;background:#f3f5f8}
+.rp-s{break-inside:avoid;page-break-inside:avoid;margin-top:18px;border:1px solid #e2e2e2;border-radius:6px;overflow:hidden}.rp-s h2{margin:0;padding:8px 12px;font-size:16px;color:#fff;background:var(--c);display:flex;justify-content:space-between}
+.rp-s img{display:block;width:100%;height:auto;background:#f7f7f5}.rp-sf{display:flex;align-items:center;gap:16px;padding:10px 14px}.rp-sf b{font-size:34px;color:var(--c);min-width:110px}.rp-sf .w{flex:1}.rp-lg{font-size:12px;color:#444;margin-top:4px}.rp-lg i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin:0 4px 0 10px}
+.rp-bt{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;padding:4px 14px 14px;font-size:12px}.rp-bt>div{display:grid;grid-template-columns:110px 1fr 110px;gap:8px;align-items:center}.rp-bt .rp-bar{margin:0}.rp-bt em{font-style:normal;color:#333;text-align:right}
+.rp-f{margin-top:16px;font-size:11px;color:#666;display:flex;justify-content:space-between;border-top:1px solid #ddd;padding-top:6px}
+.pb{break-before:page;page-break-before:always}
+@page{size:A4 portrait;margin:10mm}@media print{.rp{border:none;padding:0}}</style>
 </head>
 <body>
 <header>
@@ -165,6 +180,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
   <button class="tab" role="tab" data-v="list" data-sec="precast" aria-selected="false">Register & Summary</button>
   <button class="tab" role="tab" data-v="clist" data-sec="civil" aria-selected="false">Register</button>
   <button class="tab" role="tab" data-v="daily" data-sec="precast" aria-selected="false">Daily Report</button>
+  <button class="tab" role="tab" data-v="report" data-sec="precast" aria-selected="false">Progress Report</button>
   <span class="sep"></span>
   <button class="mode" data-m="prod" aria-pressed="true">Production</button>
   <button class="mode" data-m="inst" aria-pressed="false">Installation</button>
@@ -281,6 +297,22 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
       <div class="dcal scroll" id="dcal"></div>
       <h3 class="dsub">Upload log</h3>
       <div id="dlog" class="sub"></div>
+    </div>
+  </section>
+  <section class="view" id="v-report">
+    <div id="repwrap">
+      <div class="repctl no-print">
+        <h2 style="margin:0 0 4px">Precast Progress Report</h2>
+        <p class="sub" style="margin:0 0 10px">Pick the elements to include, then generate. Each stage gets its own 3D view and percentage. Use “Print / Save PDF” to export.</p>
+        <div class="reprow"><b>Elements</b>
+          <button class="btn sm" data-rp="bld">Building (all)</button><button class="btn sm" data-rp="ext">External envelope</button><button class="btn sm" data-rp="str">Structure</button><button class="btn sm" data-rp="bw">Boundary wall</button><button class="btn sm" data-rp="fw">Firewalls</button><button class="btn sm" data-rp="none">Clear</button></div>
+        <div id="reptypes" class="reptypes"></div>
+        <div class="reprow"><label>Title <input id="reptitle" value="Precast Elements — Progress Report"></label>
+          <label>Prepared by <input id="repby" value="Tareg Al-Jaafari Contracting Co."></label>
+          <label>Ref. <input id="repref" value="KPC653 · Taybah 115/13.8 kV S/S"></label></div>
+        <div class="reprow"><button class="btn" id="repgen">Generate report</button><button class="btn" id="repprint" disabled>Print / Save PDF</button><span id="repmsg" class="sub"></span></div>
+      </div>
+      <div id="repdoc"></div>
     </div>
   </section>
   <aside id="det"></aside>
@@ -498,7 +530,7 @@ function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(i
   for(const[x,y,z]of sp){const s=tag((z>0?'+':z<0?'−':'±')+Math.abs(z).toFixed(2));s.position.set(x,z+.9,y);AS.add(s);
    const pin=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.5,6),new THREE.MeshBasicMaterial({color:0xffcc00}));pin.position.set(x,z+.25,y);AS.add(pin)}}
  S.add(AS);
- T3={meshes,W,AS,gnd};$('#ld3').style.display='none';
+ T3={meshes,W,AS,gnd,R,S,C,O};$('#ld3').style.display='none';
  $('#m3ctl').addEventListener('input',()=>{paint3();if(SEC()!=='civil')kpis()});paint3()}
 function inFloor(u,f){if(f==='all')return true;if(u.t==='col')return true;const F=FLOORS[+f],lo=f==='0'?-4:F.z-0.45,hi=f==='2'?99:FLOORS[+f+1].z-0.01;return u.top>lo+0.3&&u.bot<hi}
 function paint3(){if(!T3)return;const CIVS=SEC()==='civil',gnd=$('#c3gnd').checked,pre=$('#c3pre').checked;if(T3.AS)T3.AS.visible=CIVS?gnd:$('#asph').checked;if(T3.gnd){T3.gnd.visible=!CIVS||gnd}
@@ -521,7 +553,7 @@ document.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>section(b.dataset.s)
 $('#m3fs').onclick=()=>{const b=$('#m3');b.classList.toggle('fs');$('#m3fs').textContent=b.classList.contains('fs')?'✕ Exit full screen':'⛶ Full screen'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#m3').classList.contains('fs'))$('#m3fs').click()});
 // ---------- views & modes
-function view(v){CURV=v;setTimeout(kpis,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily','civil','clist'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+function view(v){CURV=v;setTimeout(kpis,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily','civil','clist','report'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));if(v==='report')repInit();
  {const hv=(SEC()==='civil'&&v!=='civil'?'civil-':'')+v;if(location.hash!=='#'+hv)history.replaceState(null,'','#'+hv)}if(v==='model')init3();if(v==='drawings'&&cur)setTimeout(fit,0)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>view(b.dataset.v));
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('tyb-mode',mode)}catch(e){}refresh()});
@@ -545,6 +577,55 @@ function daily(){if(!D)return;const A=actDates();const ds=Object.keys(A).sort();
   ${LASTNEW.changed.length?`<div class="dgrp"><small>Dates changed on existing elements: ${LASTNEW.changed.length}</small><div class="chips">${chips(LASTNEW.changed)}</div></div>`:''}</div>`:'';
  $('#dlog').innerHTML=UPLOGS.length?UPLOGS.slice().reverse().map(u=>`<div>• Report <bdi dir="ltr">${esc(u.date)}</bdi> uploaded <bdi dir="ltr">${esc((u.at||'').slice(0,16).replace('T',' '))}</bdi> — new: cast ${u.n[0]}, delivered ${u.n[1]}, installed ${u.n[2]}</div>`).join(''):'No report uploaded from this page yet. Uploads will be logged here.';
  if(mode==='day')legend()}
+// ---------- Progress report
+const RPRE={bld:['col','sw','wall','iwall','beam','hcs','dt','stair','cp','sc'],ext:['wall','sw','cp'],str:['col','sw','beam','hcs','dt','stair'],bw:['bw','bcol'],fw:['fw'],none:[]};
+function repInit(){if(repInit.done)return;repInit.done=true;
+ $('#reptypes').innerHTML=TYPES.flatMap(t=>t==='wall'?['wall','iwall']:[t]).map(t=>`<label><input type="checkbox" data-rt="${t}" ${['bw','bcol','fw','cp','sc'].includes(t)?'':'checked'}> ${esc(KLAB[t]||TN[t]||t)}</label>`).join('');
+ document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const S=RPRE[b.dataset.rp];document.querySelectorAll('[data-rt]').forEach(c=>c.checked=S.includes(c.dataset.rt))});
+ $('#repgen').onclick=repGen;$('#repprint').onclick=repPrint}
+function aggFor(S){const row=n=>(D.summ||[]).find(r=>r.n===n&&r.tot),add=(a,b)=>({tot:a.tot+b.tot,cast:a.cast+(b.cast||0),dl:a.dl+(b.dl||0),inst:a.inst+(b.inst||0)});
+ const cnt=v=>({tot:v.length,cast:v.filter(x=>isD(x.cast)).length,dl:v.filter(x=>isD(x.dl)).length,inst:v.filter(x=>isD(x.inst)).length});
+ let acc={tot:0,cast:0,dl:0,inst:0};const left=new Set(S);
+ const cats=[[['col'],'Columns'],[['beam'],'Beams'],[['dt'],'Double Tees'],[['stair'],'Staircase'],[['hcs'],'HCS'],[['fw'],'FIREWALL'],[['wall','iwall','sw'],'Walls']];
+ for(const[ts,n]of cats){const r=row(n);if(r&&ts.every(t=>left.has(t))){acc=add(acc,r);ts.forEach(t=>left.delete(t))}}
+ for(const bt of['bw','bcol'])if(left.has(bt)){const ks=Object.keys(G.els).filter(k=>G.els[k].t===bt),v=cnt(ks.map(k=>D.st[k]||{}));acc=add(acc,v);left.delete(bt)}
+ if(left.size)acc=add(acc,cnt(Object.entries(D.st).filter(([k])=>left.has(kt(k))).map(e=>e[1])));return acc}
+function repShot(S,stage){init3();if(!T3)return null;const{R,C,O,meshes}=T3,F=stage==='cast'?'cast':stage==='dl'?'dl':'inst',ON=HEX[stage==='cast'?'ca':stage==='dl'?'dl':'in'];
+ const bb=new THREE.Box3();let any=false;
+ for(const m of meshes){const u=m.userData,k=u.k;if(isCiv(k)){m.visible=false;continue}const ok=S.has(u.t);m.visible=ok;if(!ok)continue;any=true;bb.expandByObject(m);
+  const st=D.st[k]||{},done=isD(st[F]);m.material.color.set(done?ON:'#c9ccd1');m.material.opacity=done?.95:.32;m.children[0].material.color.set(done?0x222222:0x777777);m.children[0].material.opacity=done?.55:.25}
+ if(T3.AS)T3.AS.visible=false;if(!any){paint3();return null}
+ const ctr=bb.getCenter(new THREE.Vector3()),rad=bb.getSize(new THREE.Vector3()).length()/2,W=1600,H=1100;
+ const p0=C.position.clone(),t0=O.target.clone(),a0=C.aspect,sz=R.getSize(new THREE.Vector2()),pr=R.getPixelRatio();
+ const dir=new THREE.Vector3(-36.3,29,30.7).normalize();C.aspect=W/H;C.updateProjectionMatrix();
+ const d=rad/Math.sin(THREE.MathUtils.degToRad(C.fov/2))*(C.aspect<1?1/C.aspect:1)*0.82;C.position.copy(ctr).addScaledVector(dir,d);C.lookAt(ctr);
+ R.setPixelRatio(1);R.setSize(W,H,false);R.setClearColor(0xffffff,1);R.render(T3.S,C);const url=R.domElement.toDataURL('image/jpeg',.9);
+ R.setClearColor(0x000000,0);R.setPixelRatio(pr);R.setSize(sz.x,sz.y,false);C.aspect=a0;C.position.copy(p0);O.target.copy(t0);C.updateProjectionMatrix();O.update();paint3();return url}
+function repPrint(){const w=window.open('','_blank');if(!w){toast('Allow pop-ups to print the report');return}
+ w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc($('#reptitle').value)+' — '+esc(D.date||'')+'</title><style>body{margin:0;background:#fff}'+$('#repcss').textContent+'</style></head><body><div id="repdoc">'+$('#repdoc').innerHTML+'</div></body></html>');w.document.close();
+ const go=()=>{w.focus();w.print()};const im=[...w.document.images];let n=im.filter(i=>!i.complete).length;if(!n)setTimeout(go,300);else im.forEach(i=>i.onload=()=>{if(--n===0)setTimeout(go,200)})}
+function repGen(){const S=new Set([...document.querySelectorAll('[data-rt]:checked')].map(c=>c.dataset.rt));if(!S.size){$('#repmsg').textContent='Select at least one element type.';return}
+ if(!window.THREE){$('#repmsg').textContent='3D engine still loading — try again in a moment.';return}
+ init3();if(!T3){$('#repmsg').textContent='Preparing 3D… click Generate again.';setTimeout(repGen,600);return}
+ const A=aggFor(S),pc=(v,t)=>t?Math.round(v/t*1000)/10:0,types=[...S],TA={};types.forEach(t=>TA[t]=aggFor(new Set([t])));
+ const rows=types.map(t=>{const a=aggFor(new Set([t]));return `<tr><td>${esc(KLAB[t]||TN[t]||t)}</td><td>${a.tot}</td><td>${a.cast}</td><td>${pc(a.cast,a.tot)}%</td><td>${a.dl}</td><td>${pc(a.dl,a.tot)}%</td><td>${a.inst}</td><td>${pc(a.inst,a.tot)}%</td></tr>`}).join('');
+ const ST=[['cast','Production (cast)','var(--ca)',HEX.ca,'Cast'],['dl','Delivery to site','var(--dl)',HEX.dl,'Delivered'],['inst','Installation','var(--in)',HEX.in,'Installed']];
+ const kcard=([f,n,,hx])=>{const v=A[f];return `<div style="--c:${hx}"><span>${n}</span><b>${pc(v,A.tot)}%</b><span>${v} of ${A.tot} elements</span><div class="rp-bar"><i style="width:${pc(v,A.tot)}%"></i></div></div>`};
+ const shots=ST.map(([f])=>repShot(S,f));
+ const sec=([f,n,,hx,lab],i)=>`<section class="rp-s ${i?'pb':''}" style="--c:${hx}"><h2><span>${i+1}. ${n}</span><span>${pc(A[f],A.tot)}%</span></h2>${shots[i]?`<img src="${shots[i]}" alt="3D view — ${n}">`:'<p style="padding:20px">No 3D geometry for the selected elements.</p>'}
+  <div class="rp-sf"><b>${pc(A[f],A.tot)}%</b><div class="w"><div><b style="font-size:15px;color:#111;min-width:0">${A[f]}</b> of ${A.tot} elements ${lab.toLowerCase()} · remaining ${A.tot-A[f]}</div><div class="rp-bar" style="height:12px"><i style="width:${pc(A[f],A.tot)}%"></i></div>
+  <div class="rp-lg"><i style="background:${hx}"></i>${lab}<i style="background:#c9ccd1"></i>Not yet</div></div></div>
+  <div class="rp-bt">${types.map(t=>{const a=TA[t];return `<div><span>${esc(KLAB[t]||TN[t]||t)}</span><div class="rp-bar"><i style="width:${pc(a[f],a.tot)}%"></i></div><em>${a[f]} / ${a.tot} · ${pc(a[f],a.tot)}%</em></div>`}).join('')}</div></section>`;
+ const now=new Date().toISOString().slice(0,10);
+ $('#repdoc').innerHTML=`<div class="rp"><div class="rp-h"><div><h1>${esc($('#reptitle').value)}</h1><div style="font-size:13px;color:#333;margin-top:4px">Taybah 115/13.8 kV Substation · ${esc($('#repref').value)}</div></div>
+  <div class="m">Status as of <b>${esc(D.date||'')}</b><br>Prepared by ${esc($('#repby').value)}<br>Issued ${now}</div></div>
+  <div style="font-size:12.5px;color:#333">Elements included: ${types.map(t=>esc(KLAB[t]||TN[t]||t)).join(' · ')}</div>
+  <div class="rp-k">${ST.map(kcard).join('')}</div>
+  <table><thead><tr><th>Element</th><th>Total</th><th>Cast</th><th>%</th><th>Delivered</th><th>%</th><th>Installed</th><th>%</th></tr></thead><tbody>${rows}</tbody>
+  <tfoot><tr><td>Total</td><td>${A.tot}</td><td>${A.cast}</td><td>${pc(A.cast,A.tot)}%</td><td>${A.dl}</td><td>${pc(A.dl,A.tot)}%</td><td>${A.inst}</td><td>${pc(A.inst,A.tot)}%</td></tr></tfoot></table>
+  ${ST.map(sec).join('')}
+  <div class="rp-f"><span>Source: daily precast report ${esc(D.src||'')} · Totals follow the report summary where whole categories are selected.</span><span>Taybah SS — Site Tracker</span></div></div>`;
+ $('#repprint').disabled=false;$('#repmsg').textContent='Report ready.'}
 function setDay(d){DAY=d;daily();if(mode==='day'){legend();sheetList();drawOv();paint3()}}
 $('#dday').addEventListener('change',e=>{if(isD(e.target.value))setDay(e.target.value)});
 $('#dprev').onclick=()=>{const ds=Object.keys(actDates()).sort();const p=ds.filter(d=>d<DAY).pop();if(p)setDay(p)};
