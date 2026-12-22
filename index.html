@@ -150,6 +150,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
 .fgrp{border-top:3px solid var(--c);margin-top:10px;padding-top:6px}.fgrp h4{margin:0 0 6px;display:flex;gap:8px;align-items:center}.fgrp h4 span{color:var(--c);margin-inline-end:auto}
 .fgsel{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 8px}.fgc{font:inherit;font-size:12.5px;border:1px solid var(--c);color:var(--c);background:transparent;border-radius:14px;padding:3px 10px;cursor:pointer}.fgc.on{background:var(--c);color:#fff}
 .fwall{cursor:pointer}.fwall.sel{stroke-width:.34;filter:drop-shadow(0 0 .15px #000)}.fblk{stroke-dasharray:.25 .12}
+.f3leg{display:grid;gap:3px;font-size:12px}.f3leg span{display:flex;gap:6px;align-items:center}.f3leg i{width:14px;height:14px;border:1px solid #0003;border-radius:3px;flex:none}
 .fdoor{cursor:pointer}.fdh{fill:transparent;pointer-events:all}.fdo{stroke:#fff;stroke-width:.2}.fdl{stroke-width:.09}.fda{fill:none;stroke:#555;stroke-width:.025;stroke-dasharray:.08 .05}.fdoor text{font-size:.34px;font-weight:700;fill:#5b21b6;text-anchor:middle}.fdoor.sel .fdl{stroke-width:.16}.fdoor.sel .fda{stroke:#111;stroke-width:.05}
 .fit{display:flex;flex-direction:column;gap:3px;padding:6px 0;border-bottom:1px dashed var(--line)}.fit .sub{display:block;font-size:11.5px}
 .fchips{display:flex;flex-wrap:wrap;gap:4px}.fchip{font:inherit;font-size:12px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:2px 9px;cursor:pointer;color:var(--mute)}
@@ -291,6 +292,8 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
         <label>Level <select id="f3fl"><option value="all">Whole building</option><option value="B">Basement</option><option value="GF">Ground floor</option><option value="FF">First floor</option><option value="R">Roof</option></select></label>
         <label><input type="checkbox" id="f3str" checked> Show structure (faded)</label>
         <label><input type="checkbox" id="f3ceil"> Show ceilings &amp; roof</label>
+        <label><input type="checkbox" id="f3real" checked> Real colours when complete</label>
+        <div id="f3leg" class="f3leg"></div>
         <div id="f3info" class="sub">Click a wall, floor, ceiling or door for its steps.</div>
         </div>
         <div id="m3pre" style="display:grid;gap:6px">
@@ -589,7 +592,7 @@ function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(i
  T3={meshes,W,AS,gnd,R,S,C,O};$('#ld3').style.display='none';fin3Build();
  $('#m3ctl').addEventListener('input',()=>{paint3();if(SEC()!=='civil')kpis()});paint3()}
 function inFloor(u,f){if(f==='all')return true;if(u.t==='col')return true;const F=FLOORS[+f],lo=f==='0'?-4:F.z-0.45,hi=f==='2'?99:FLOORS[+f+1].z-0.01;return u.top>lo+0.3&&u.bot<hi}
-function paint3(){if(!T3)return;if(T3.F)T3.F.visible=SEC()==='fin';if(SEC()==='fin'){const st=$('#f3str').checked;if(T3.AS)T3.AS.visible=false;if(T3.gnd)T3.gnd.visible=true;for(const m of T3.meshes){m.visible=st&&!isCiv(m.userData.k)&&m.userData.bot<+$('#cut').value;m.material.color.set(0xb9bcc1);m.material.opacity=.07;m.children[0].material.opacity=.08}finPaint3();return}const CIVS=SEC()==='civil',gnd=$('#c3gnd').checked,pre=$('#c3pre').checked;if(T3.AS)T3.AS.visible=CIVS?gnd:$('#asph').checked;if(T3.gnd){T3.gnd.visible=!CIVS||gnd}
+function paint3(){if(!T3)return;if(T3.F)T3.F.visible=SEC()==='fin';if(SEC()==='fin'){const st=$('#f3str').checked;if(T3.AS)T3.AS.visible=false;if(T3.gnd)T3.gnd.visible=true;const ext=FC&&FC.precast_ext?FC.precast_ext[0]:'#d5c1a1',rl=$('#f3real').checked;for(const m of T3.meshes){const u=m.userData;m.visible=st&&!isCiv(u.k)&&u.bot<+$('#cut').value;const ex=rl&&(u.t==='wall'||u.t==='bw'||u.t==='bcol');m.material.color.set(ex?ext:0xb9bcc1);m.material.opacity=ex?.32:.07;m.children[0].material.opacity=ex?.15:.08}finPaint3();return}const CIVS=SEC()==='civil',gnd=$('#c3gnd').checked,pre=$('#c3pre').checked;if(T3.AS)T3.AS.visible=CIVS?gnd:$('#asph').checked;if(T3.gnd){T3.gnd.visible=!CIVS||gnd}
  const con={},gon={};$('#m3civ').querySelectorAll('[data-c]').forEach(c=>con[c.dataset.c]=c.checked);$('#m3civ').querySelectorAll('[data-g]').forEach(c=>gon[c.dataset.g]=c.checked);const on={};$('#m3ctl').querySelectorAll('[data-t]').forEach(c=>on[c.dataset.t]=c.checked);const gh=$('#ghost').checked,cut=+$('#cut').value,fl=$('#flr').value;
  for(const m of T3.meshes){const u=m.userData,k=u.k,c=col(k);const pend=c==='nc'||c==='x'||c==='none';const sw=u.t==='sw';
   if(isCiv(k)){m.visible=CIVS&&!!con[u.t]&&!!gon[CGRP(k)];m.material.color.set(u.t==='cd'?G.els[k].col:HEX[c]);m.material.opacity=k===sel?1:u.t==='cb'?.55:u.t==='cd'?.85:c==='c0'?.5:.9;m.children[0].material.color.set(k===sel?0x000000:0x333333);m.children[0].material.opacity=k===sel?1:.45;continue}
@@ -636,7 +639,7 @@ function finInit(){if(!FC||finInit.ok)return;finInit.ok=1;
  $('#frr').innerHTML='<option value="">All rooms</option>'+FC.rooms.map(r=>`<option value="${r.id}">${esc(r.n)}</option>`).join('');
  $('#fdate').value=new Date().toISOString().slice(0,10);
  document.querySelectorAll('[data-ffl]').forEach(b=>b.onclick=()=>{FFL=b.dataset.ffl;if(FROOM&&(FC.rooms.find(r=>r.id===FROOM)||{}).fl!==FFL)FROOM=null;document.querySelectorAll('[data-ffl]').forEach(x=>x.setAttribute('aria-pressed',x===b));finPlan()});
- ['#frr','#frs','#frq'].forEach(s=>$(s).oninput=()=>finList());['#f3str','#f3ceil'].forEach(s=>$(s).oninput=()=>paint3());$('#f3fl').oninput=()=>{$('#cut').value=({all:16,B:0.5,GF:5,FF:11,R:16})[$('#f3fl').value];paint3()};
+ ['#frr','#frs','#frq'].forEach(s=>$(s).oninput=()=>finList());['#f3str','#f3ceil','#f3real'].forEach(s=>$(s).oninput=()=>paint3());$('#f3fl').oninput=()=>{$('#cut').value=({all:16,B:0.5,GF:5,FF:11,R:16})[$('#f3fl').value];paint3()};
  $('#frepgen').onclick=finRep;$('#frepprint').onclick=()=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to print');w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Finishing Works — Progress Report</title><style>body{margin:0;background:#fff}'+$('#repcss').textContent+'</style></head><body><div id="repdoc">'+$('#frepdoc').innerHTML+'</div></body></html>');w.document.close();setTimeout(()=>{w.focus();w.print()},400)}}
 // ---- overview
 function finGsel(){document.querySelectorAll('[data-fgsel]').forEach(el=>{el.innerHTML='<span class="sub">Show:</span>'+`<button class="fgc${FSEL.size?'':' on'}" data-g="" style="--c:#334">All works</button>`+FC.groups.map(([g,n,hx])=>`<button class="fgc${FSEL.has(g)?' on':''}" data-g="${g}" style="--c:${hx}">${esc(n)}</button>`).join('')+'<span class="sub"> (click several to combine)</span>';
@@ -729,12 +732,14 @@ function fin3Build(){if(!T3||!FC||T3.F)return;const F=new THREE.Group();T3.S.add
    a+=nx*o*sg;b+=ny*o*sg;c+=nx*o*sg;d+=ny*o*sg;const z1=it.g==='para'?Math.min(r.z1,r.z0+4):r.z1;add(quad(a,b,c,d,r.z0,z1),it,'wall');continue}
   if(it.surf==='Floor'||it.id.endsWith('-RF')||it.id.endsWith('-WP'))add(flat(r.poly,r.z0+.03),it,it.id.endsWith('-WP')?'roof':'floor');
   else if(it.surf==='Ceiling')add(flat(r.poly,r.z1-.03),it,'ceil')}
- finPaint3()}
+ finPaint3();fin3Leg()}
 function finPaint3(){if(!T3||!T3.F)return;const fl=$('#f3fl').value,ce=$('#f3ceil').checked,cut=+$('#cut').value,RM=Object.fromEntries(FC.rooms.map(r=>[r.id,r]));
  for(const m of T3.F.children){const{it,kind}=m.userData,r=RM[it.room]||{};let lv=it.fl||r.fl;const isSt=it.room&&it.room.startsWith('ST')&&!it.fl;
   const lvOk=fl==='all'||lv===fl||(isSt&&fl!=='R');const bot=kind==='door'?({B:-3.3,GF:.3,FF:6.7,R:12.15})[it.fl]:kind==='ceil'?r.z1-.1:(r.z0??0);
   m.visible=fOn(it.g)&&lvOk&&(kind!=='ceil'&&kind!=='roof'||ce)&&bot<cut;
-  const sel=FITEM===it.id;m.material.color.set(sel?'#111111':fCol(fPct(it)));m.material.opacity=sel?1:.88;m.children[0].material.opacity=sel?1:.25}}
+  const sel=FITEM===it.id,p=fPct(it),real=p>=1&&it.rc&&$('#f3real').checked;m.material.color.set(sel?'#111111':real?it.rc:fCol(p));m.material.opacity=sel||real?1:.88;m.children[0].material.opacity=sel?1:.25}}
+function fin3Leg(){const C=FC.colours||{};const L=[[FC.precast_ext[0],'Precast exterior (sandblast)'],[C.paint_wall[0],'Wall paint — '+C.paint_wall[1]],[C.paint_ceil[0],'Ceiling paint — '+C.paint_ceil[1]],[C.epoxy[0],'Epoxy — '+C.epoxy[1]],[C.door[0],'Doors — '+C.door[1]],[C.tile_wc[0],'Toilet tiles — off-white'],[C.tile_bat[0],'Battery-room tiles (TBC)'],[C.cem[0],'Cementitious (basement)'],[C.rf[0],'Raised floor'],[C.roof[0],'Roof tiles'],[C.block[0],'Blockwork (plastered)']];
+ $('#f3leg').innerHTML='<b>Finished colours</b>'+L.map(([c,t])=>`<span><i style="background:${c}"></i>${esc(t)}</span>`).join('')}
 function fin3Info(){const el=$('#f3info');if(!FITEM){el.innerHTML='Click a wall, floor, ceiling or door for its steps.';return}const it=FC.items.find(x=>x.id===FITEM),g=FC.groups.find(x=>x[0]===it.g),r=FC.rooms.find(x=>x.id===it.room)||{n:''};
  el.innerHTML=`<div style="color:${g[2]};font-weight:600">${esc(g[1])} · ${fpc(fPct(it))}%</div><div class="sub">${esc(r.n)}</div>${finItemCard(it)}<a href="#" id="f3clr">clear selection</a>`;finWire(el);$('#f3clr').onclick=e=>{e.preventDefault();FITEM=null;fin3Info();finPaint3()}}
 function finRefresh(){if(!FC||SEC()!=='fin')return;if(T3){fin3Build();paint3();if(CURV==='model')fin3Info()}finGsel();finCards();finPlan();finList()}
