@@ -338,7 +338,7 @@ const CV={nc:'var(--nc)',ca:'var(--ca)',dl:'var(--dl)',in:'var(--in)',x:'var(--n
 const HEX={nc:'#d9412b',ca:'#e9a100',dl:'#2f6fd6',in:'#1e9e58',x:'#b9bcc1',none:'#d8d7d2'};CV.none='#d8d7d2';
 let DAY=null;const isD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
 let G=null,D=null,mode='prod',cur=null,sel=null,db=null;
-const bwc=a=>{a=String(a).trim();return /TAY-(BW|GF)-/i.test(a)?a.replace(/^KPC653-FAB-/i,'').replace(/\.R[0-9A-Z]+$/i,''):a};
+const bwc=a=>{a=String(a).trim().replace(/^KPC653-FAB-(?=(115|TAY)-)/i,'').replace(/#0*1$/,'');return /TAY-(BW|GF)-/i.test(a)?a.replace(/\.R[0-9A-Z]+$/i,''):a};
 const norm=k=>String(k).toUpperCase().replace(/[^A-Z0-9]/g,'').replace('W15GS','W15S').replace('W10GS','W10S').replace('W10S','W15S');
 const stOf=k=>{const s=D.st[k];if(!s)return 'x';if(s.inst)return 'in';if(s.dl)return 'dl';if(s.cast)return 'ca';return 'nc'};
 // ---------- concrete works (civil) state
@@ -756,7 +756,7 @@ function keepManual(prev,nd){const kept=[];if(!prev||!prev.st)return kept;
   n.man={...p.man}}
  return kept}
 // older uploads stored boundary-wall / firewall codes as KPC653-FAB-…​.Rxx — re-key them to the drawing codes
-function normSt(d){if(!d||!d.st)return d;for(const[k,s]of Object.entries(d.st)){if(!s||!s.code||!/TAY-(BW|GF)-/i.test(s.code))continue;const c=bwc(s.code),nk=norm(c);if(nk!==k){if(!d.st[nk])d.st[nk]=Object.assign({},s,{code:c});delete d.st[k]}}return d}
+function normSt(d){if(!d||!d.st)return d;for(const[k,s]of Object.entries(d.st)){if(!s||!s.code||!/TAY-(BW|GF)-|^KPC653-FAB-|#0*1$/i.test(s.code))continue;const c=bwc(s.code),nk=norm(c);if(nk!==k){const o=d.st[nk],has=x=>x&&(x.cast||x.dl||x.inst);if(!o||(!has(o)&&has(s)))d.st[nk]=Object.assign({},s,{code:c});delete d.st[k]}}return d}
 function parseWB(wb,name){const st={};const skip=['SUMMARY','DAILY LOG'];
  for(const sn of wb.SheetNames){if(skip.includes(sn.toUpperCase().trim()))continue;const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});let cols=null;
   for(const r of rows){const a=r[0];if(typeof a==='string'&&a.trim().toUpperCase()==='ELEMENT CODE'){cols={};r.forEach((h,i)=>{h=String(h||'').toUpperCase();if(h.includes('DATE OF CASTING'))cols.cast=i;else if(h.includes('SBF'))cols.sbf=i;else if(h.includes('DELIVERY'))cols.dl=i;else if(h.includes('INSTALL'))cols.inst=i});continue}
