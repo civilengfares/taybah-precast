@@ -188,6 +188,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
   <button class="mode" data-m="day" aria-pressed="false" title="Colour only what was done on the selected day">Day Activity</button>
   <span class="sep"></span>
   <label class="btn" id="uplbtn" hidden title="Upload the latest Daily Report">⬆ Upload Daily Report (Excel)<input type="file" id="upl" accept=".xlsx,.xlsm,.xls"></label>
+  <button class="btn" id="undoup" type="button" hidden title="Restore the data as it was before the last Excel upload">↶ Undo last upload</button>
   <button class="btn" id="signin" type="button" title="Admin sign-in (upload reports)">🔒 Admin</button>
   <div class="legend" id="legend"></div>
 </nav>
@@ -671,7 +672,7 @@ function saveSess(d){SESSION={access_token:d.access_token,refresh_token:d.refres
 async function authReq(grant,body){const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error_description||d.msg||'Sign-in failed');saveSess(d);return d}
 async function token(){if(!SESSION)return null;if(Date.now()>SESSION.expires_at-60000){try{await authReq('refresh_token',{refresh_token:SESSION.refresh_token})}catch(e){signOut();return null}}return SESSION.access_token}
 function signOut(){SESSION=null;try{localStorage.removeItem('tyb-session2')}catch(e){};adminUI()}
-function adminUI(){$('#uplbtn').hidden=!SESSION;$('#xport').hidden=!SESSION;$('#signin').textContent=SESSION?'Sign out':'🔒 Admin'}
+function adminUI(){$('#uplbtn').hidden=!SESSION;$('#undoup').hidden=!SESSION;$('#xport').hidden=!SESSION;$('#signin').textContent=SESSION?'Sign out':'🔒 Admin'}
 async function sb(path,opt={}){const t=opt.auth?await token():null;if(opt.auth&&!t)throw new Error('not signed in');const h={apikey:SB_KEY,Authorization:'Bearer '+(t||SB_KEY),'Content-Type':'application/json'};if(opt.prefer)h.Prefer=opt.prefer;
  const r=await fetch(SB_URL+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body});if(!r.ok)throw new Error(await r.text());return(r.headers.get('content-type')||'').includes('json')?r.json():null}
 $('#signin').onclick=()=>{if(SESSION){signOut();toast('Signed out');return}$('#lerr').textContent='';$('#logindlg').showModal()};
@@ -767,6 +768,7 @@ function parseWB(wb,name){const st={};const skip=['SUMMARY','DAILY LOG'];
  const lw=wb.Sheets['DAILY LOG'];if(lw){const idx={col:2,beam:6,wall:10,dt:15,stair:19,hcs:23,can:27,fw:31,bw:35,bcol:39};
   for(const r of XLSX.utils.sheet_to_json(lw,{header:1,raw:true,defval:null})){const d=r[1];if(!(d instanceof Date||typeof d==='number'))continue;const row={d:dstr(d)};
    for(const[n,i]of Object.entries(idx))row[n]=n==='wall'?[r[i+1]||0,r[i+3]||0,r[i+4]||0]:[r[i+1]||0,r[i+2]||0,r[i+3]||0];log.push(row)}}
+ {const T=summ.find(r=>/TOTAL/i.test(r.n)),C=summ.filter(r=>!/TOTAL/i.test(r.n)&&r.tot);if(T&&C.length)for(const f of['tot','cast','dl','inst'])T[f]=C.reduce((a,r)=>a+(typeof r[f]==='number'?r[f]:0),0)}
  if(!date){const ds=Object.values(st).flatMap(s=>[s.cast,s.dl,s.inst]).filter(x=>/^\d{4}-/.test(x||'')).sort();date=ds.slice(-1)[0]||'—'}
  return{date,st,summ,log,src:name}}
 $('#upl').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(!window.XLSX){toast('Excel library still loading, try again in a few seconds');return}
@@ -776,11 +778,16 @@ $('#upl').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
   try{localStorage.setItem('tyb-uplogs',JSON.stringify(UPLOGS))}catch(e){}
   const nd8=[...dn.inst,...dn.dl,...dn.cast].map(k=>[nd.st[k].inst,nd.st[k].dl,nd.st[k].cast]).flat().filter(isD).sort();DAY=nd8.length?nd8[nd8.length-1]:nd.date;
   refresh();view('daily');let msg=`Loaded report ${nd.date}: new ${dn.cast.length} cast, ${dn.dl.length} delivered, ${dn.inst.length} installed`+(kept.length?` · kept ${kept.length} page-entered date${kept.length>1?'s':''} (${kept.slice(0,4).map(x=>x.code+' '+({cast:'cast',dl:'delivery',inst:'install'}[x.f])).join(', ')}${kept.length>4?'…':''})`:'');
-  try{await sb('tyb_current',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'current',data:nd,report_date:String(nd.date),updated_at:new Date().toISOString()})});
+  try{await sb('tyb_files',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'backup',name:'Before '+f.name,b64:JSON.stringify(prev),updated_at:new Date().toISOString()})});
+   await sb('tyb_current',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'current',data:nd,report_date:String(nd.date),updated_at:new Date().toISOString()})});
    await sb('tyb_uploads',{method:'POST',auth:true,prefer:'return=minimal',body:JSON.stringify({report_date:String(nd.date),file:f.name,entry:ent})});
    await sb('tyb_files',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'template',name:f.name,b64:b64(await f.arrayBuffer()),updated_at:new Date().toISOString()})});msg+=' · saved for everyone'}
   catch(err){msg+=' · NOT saved (sign in as admin)'}
   toast(msg)}catch(err){toast('Could not read file: '+err.message)}e.target.value=''});
+$('#undoup').onclick=async()=>{let r;try{r=await sb('tyb_files?id=eq.backup&select=name,b64,updated_at',{auth:true})}catch(e){return toast('Sign in as admin')}
+ if(!r||!r[0])return toast('No backup saved yet — backups start with the next upload');const b=JSON.parse(r[0].b64);
+ if(!confirm('Restore the data from before the last upload?\n'+r[0].name+'\nReport date '+b.date))return;
+ try{await sb('tyb_current',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'current',data:b,report_date:String(b.date),updated_at:new Date().toISOString()})});D=normSt(b);refresh();toast('Restored report '+b.date)}catch(e){toast('Restore failed: '+e.message)}};
 // ---------- boot
 (async()=>{try{const[g,b]=await Promise.all([fetch('data/geo.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()),fetch('data/base.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json())]);G=g;D=normSt(b);}catch(e){$('#ld').textContent='Could not load data';return}
  try{const m=localStorage.getItem('tyb-mode');if(m){mode=m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m))}}catch(e){}
