@@ -35,9 +35,9 @@ h1{font-size:17px;line-height:1.1;margin:0;font-weight:700}
 .kpi i em{display:block;height:100%}
 nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:4px max(2vw,12px);border-bottom:1px solid var(--line);background:var(--panel)}
 button,.btn,select,input{font:inherit;color:inherit}
-.tab,.mode,.btn{border:1px solid var(--line);background:transparent;border-radius:7px;padding:3px 10px;min-height:30px;font-size:13.5px;cursor:pointer}
+.tab,.mode,.btn,.fbtn{border:1px solid var(--line);background:transparent;border-radius:7px;padding:3px 10px;min-height:30px;font-size:13.5px;cursor:pointer}
 .tab[aria-selected=true]{background:var(--acc);color:var(--panel);border-color:var(--acc)}
-.mode[aria-pressed=true]{background:light-dark(#fff,#2a2e33);border-color:var(--ink);font-weight:600}
+.mode[aria-pressed=true],.fbtn[aria-pressed=true]{background:light-dark(#fff,#2a2e33);border-color:var(--ink);font-weight:600}
 button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible{outline:2px solid var(--dl);outline-offset:2px}
 .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin-inline-start:auto}
@@ -131,9 +131,31 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
  .kpis{margin-inline-start:0}.legend{margin-inline-start:0;width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .sect{display:flex;gap:0;margin-inline-end:4px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.fin{padding:12px max(2vw,12px);overflow:auto;height:100%;box-sizing:border-box}
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:12px}
+.fcard{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:10px 12px;background:var(--panel)}
+.fcard h3{margin:0;font-size:14px;display:flex;justify-content:space-between}.fcard h3 b{color:var(--c);font-size:18px}
+.fcard .rp-bar i,.fst .rp-bar i,.rp-bar i{display:block;height:100%;background:var(--c,#1e9e58)}
+.fst{display:grid;grid-template-columns:minmax(86px,auto) 1fr 44px;gap:6px;align-items:center;font-size:12px;margin-top:4px}.fst em{font-style:normal;text-align:right}
+.fwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:12px;align-items:start}
+@media(max-width:900px){.fwrap{grid-template-columns:1fr}}
+.fbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.fplan svg{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.fg{stroke:#c9ccd1;stroke-width:25;stroke-dasharray:180 120}.fgt{font-size:420px;fill:#8a8f98;text-anchor:middle;font-family:inherit}
+.froom{cursor:pointer}.froom polygon{stroke:#333;stroke-width:40}.froom.sel polygon{stroke:#111;stroke-width:120}
+.fwall{stroke-width:200;stroke-linecap:square}.frt{font-size:470px;text-anchor:middle;font-weight:600;fill:#222;pointer-events:none}.frp{font-size:620px;text-anchor:middle;font-weight:700;fill:#111;pointer-events:none}
+.frt.sm{font-size:330px}.frp.sm{font-size:420px}
+#froom{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel);max-height:78vh;overflow:auto}
+#froom h3{margin:0 0 2px;display:flex;justify-content:space-between}
+.fgrp{border-top:3px solid var(--c);margin-top:10px;padding-top:6px}.fgrp h4{margin:0 0 6px;display:flex;gap:8px;align-items:center}.fgrp h4 span{color:var(--c);margin-inline-end:auto}
+.fit{display:flex;flex-direction:column;gap:3px;padding:6px 0;border-bottom:1px dashed var(--line)}.fit .sub{display:block;font-size:11.5px}
+.fchips{display:flex;flex-wrap:wrap;gap:4px}.fchip{font:inherit;font-size:12px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:2px 9px;cursor:pointer;color:var(--mute)}
+.fchip.on{background:#1e9e58;border-color:#1e9e58;color:#fff}.fchip small{margin-inline-start:4px;opacity:.85}.fchip:disabled{cursor:default}
+#ftb td{vertical-align:top}.num{text-align:right;white-space:nowrap}
+.hdr-fin,body[data-sec=fin] .hdr-pc{display:none}body[data-sec=fin] .hdr-fin{display:block}
 .sbtn{font:inherit;font-size:13.5px;font-weight:600;padding:4px 12px;min-height:30px;border:0;border-radius:0;background:transparent;color:var(--mute);cursor:pointer}
 .sbtn[aria-selected=true]{background:var(--acc);color:var(--panel);border-color:var(--acc)}
-body[data-sec=civil] .tab[data-sec=precast],body[data-sec=civil] .mode,body[data-sec=civil] #uplbtn,body[data-sec=civil] #m3pre,body:not([data-sec=civil]) .tab[data-sec=civil],body:not([data-sec=civil]) #m3civ{display:none!important}
+body[data-sec=fin] .tab:not([data-sec=fin]),body[data-sec=fin] .mode,body[data-sec=fin] #uplbtn,body[data-sec=fin] #undoup,body[data-sec=fin] .sep,body:not([data-sec=fin]) .tab[data-sec=fin],body[data-sec=fin] .tab[data-sec=precast],body[data-sec=civil] .tab[data-sec=precast],body[data-sec=civil] .mode,body[data-sec=civil] #uplbtn,body[data-sec=civil] #m3pre,body:not([data-sec=civil]) .tab[data-sec=civil],body:not([data-sec=civil]) #m3civ{display:none!important}
 #v-civil.on,#v-clist.on{display:block;overflow:auto}
 .civg .card.act{border-color:var(--acc);cursor:pointer}.civg .card.act .st{background:var(--acc);color:var(--panel)}
 #clist{padding:16px max(2vw,12px)}#clist table{border-collapse:collapse;width:100%;font-size:14px}#clist th,#clist td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;white-space:nowrap}#clist tr[data-k]{cursor:pointer}#clist tr[data-k]:hover{background:var(--bg)}
@@ -165,7 +187,8 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
 <header>
   <div>
     <h1>Taybah 115/13.8 kV Substation — Site Tracker</h1>
-    <div class="sub">KPC-653 · Drawings EA-1119524 IFC (29-09-2026 · TR-0083) · <span id="rdate">…</span> · <span id="srcname"></span></div>
+    <div class="sub hdr-pc">KPC-653 · Drawings EA-1119524 IFC (29-09-2026 · TR-0083) · <span id="rdate">…</span> · <span id="srcname"></span></div>
+    <div class="sub hdr-fin">Finishing works · Arch. EA-1119524 Rev 00 IFC · Finishing schedule EA-1119525 SH4 · ALITCO HM doors rev 2</div>
   </div>
   <div class="kpis" id="kpis"></div><div id="kpif" class="sub" style="font-size:12px;text-align:right;margin-top:-2px"></div>
 </header>
@@ -173,8 +196,12 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
   <div class="sect" role="tablist" aria-label="Work package">
   <button class="sbtn" data-s="precast" aria-selected="true">🏗 Precast</button>
   <button class="sbtn" data-s="civil" aria-selected="false">🧱 Concrete Works</button>
+  <button class="sbtn" data-s="fin" aria-selected="false">🎨 Finishing Works</button>
 </div>
   <button class="tab" role="tab" data-v="civil" data-sec="civil" aria-selected="false">Overview</button>
+  <button class="tab" role="tab" data-v="fin" data-sec="fin" aria-selected="false">Overview & Plans</button>
+  <button class="tab" role="tab" data-v="flist" data-sec="fin" aria-selected="false">Register</button>
+  <button class="tab" role="tab" data-v="frep" data-sec="fin" aria-selected="false">Progress Report</button>
   <button class="tab" role="tab" data-v="drawings" aria-selected="true">Drawings</button>
   <button class="tab" role="tab" data-v="model" aria-selected="false">3D Model</button>
   <button class="tab" role="tab" data-v="list" data-sec="precast" aria-selected="false">Register & Summary</button>
@@ -193,6 +220,23 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
   <div class="legend" id="legend"></div>
 </nav>
 <main>
+  <section class="view" id="v-fin"><div class="fin">
+    <div class="fbar"><b>Plan</b><button class="fbtn" data-ffl="B" aria-pressed="false">Basement</button><button class="fbtn" data-ffl="GF" aria-pressed="true">Ground floor</button><button class="fbtn" data-ffl="FF" aria-pressed="false">First floor</button>
+      <select id="fgrp" aria-label="Work group shown on plan"></select>
+      <label class="sub">Date for ticks <input type="date" id="fdate"></label>
+      <span class="sub">Walls drawn thick: <span style="color:#d5d9df">■</span> not started <span style="color:#e9a100">■</span> in progress <span style="color:#1e9e58">■</span> complete</span></div>
+    <div class="fwrap"><div class="fplan" id="fplan"></div><div id="froom"></div></div>
+    <h3 style="margin:16px 0 8px">Progress by work type and step</h3>
+    <div class="fcards" id="fcards"></div>
+  </div></section>
+  <section class="view" id="v-flist"><div class="fin">
+    <div class="fbar"><select id="frg"></select><select id="frr"></select><select id="frs"><option value="">Any status</option><option value="none">Not started</option><option value="part">In progress</option><option value="done">Complete</option></select><input id="frq" type="search" placeholder="Search item / door no."><span class="sub" id="fsum"></span></div>
+    <div class="scroll"><table><thead><tr><th>Room</th><th>Work</th><th>Item</th><th>Qty</th><th>Steps (date done)</th><th>%</th></tr></thead><tbody id="ftb"></tbody></table></div>
+  </div></section>
+  <section class="view" id="v-frep"><div class="fin">
+    <div class="fbar"><button class="btn" id="frepgen">Generate report</button><button class="btn" id="frepprint">🖨 Print / Save PDF</button></div>
+    <div id="frepdoc"></div>
+  </div></section>
   <section class="view" id="v-civil">
     <div class="civ">
       <h2>Concrete Works (cast-in-situ)</h2>
@@ -343,7 +387,7 @@ const norm=k=>String(k).toUpperCase().replace(/[^A-Z0-9]/g,'').replace('W15GS','
 const stOf=k=>{const s=D.st[k];if(!s)return 'x';if(s.inst)return 'in';if(s.dl)return 'dl';if(s.cast)return 'ca';return 'nc'};
 // ---------- concrete works (civil) state
 const CST=[['exc','Excavation','#a0703c'],['bln','Blinding','#8a94a6'],['reb','Rebar & formwork','#e9a100'],['pour','Concrete poured','#2f6fd6'],['wp','Waterproofing','#7a4fc9'],['bf','Backfilled','#1e9e58']];
-let CIV={st:{}};const SEC=()=>document.body.dataset.sec==='civil'?'civil':'precast';const isCiv=k=>!!(G&&G.els[k]&&G.els[k].pkg==='civil');
+let CIV={st:{}};const SEC=()=>({civil:'civil',fin:'fin'})[document.body.dataset.sec]||'precast';const isCiv=k=>!!(G&&G.els[k]&&G.els[k].pkg==='civil');
 CST.forEach(([f,n,c],i)=>{HEX['c'+(i+1)]=c;CV['c'+(i+1)]=c});HEX.c0='#d9412b';CV.c0='#d9412b';
 const civLvl=k=>{const s=CIV.st[k]||{};let l=0;CST.forEach(([f],i)=>{if(isD(s[f]))l=i+1});return l};
 const SIDEN={N:'North',W:'West',S:'South',E:'East'};
@@ -354,7 +398,7 @@ function col(k){if(isCiv(k))return 'c'+civLvl(k);if(mode==='day'){const s=D.st[k
  const s=stOf(k);if(s==='x')return 'x';
  if(mode==='prod')return s==='nc'?'nc':'in';
  if(mode==='inst')return s==='in'?'in':s==='dl'?'dl':'nc';return s}
-function legend(){if(SEC()==='civil'){$('#legend').innerHTML=[['c0','Not started'],...CST.map(([f,n],i)=>['c'+(i+1),n])].map(([c,t])=>`<span style="--c:${CV[c]}">${t}</span>`).join('');return}const L=mode==='day'?[['ca','Cast on '+(DAY||'')],['dl','Delivered on '+(DAY||'')],['in','Installed on '+(DAY||'')],['none','No activity that day']]:mode==='prod'?[['in','Cast'],['nc','Remaining (not cast)'],['x','Not in report']]:mode==='inst'?[['in','Installed'],['dl','On site — not installed'],['nc','Not delivered'],['x','Not in report']]:[['nc','Not cast'],['ca','Cast at factory'],['dl','Delivered to site'],['in','Installed'],['x','Not in report']];
+function legend(){if(SEC()==='fin'){$('#legend').innerHTML='';return}if(SEC()==='civil'){$('#legend').innerHTML=[['c0','Not started'],...CST.map(([f,n],i)=>['c'+(i+1),n])].map(([c,t])=>`<span style="--c:${CV[c]}">${t}</span>`).join('');return}const L=mode==='day'?[['ca','Cast on '+(DAY||'')],['dl','Delivered on '+(DAY||'')],['in','Installed on '+(DAY||'')],['none','No activity that day']]:mode==='prod'?[['in','Cast'],['nc','Remaining (not cast)'],['x','Not in report']]:mode==='inst'?[['in','Installed'],['dl','On site — not installed'],['nc','Not delivered'],['x','Not in report']]:[['nc','Not cast'],['ca','Cast at factory'],['dl','Delivered to site'],['in','Installed'],['x','Not in report']];
  $('#legend').innerHTML=L.map(([c,t])=>`<span style="--c:${CV[c]}">${t}</span>`).join('')}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4500)}
 // ---------- KPIs
@@ -366,7 +410,7 @@ function kpiFilter(){
   if(on.length&&on.length<cs.length)return{set:new Set(on),label:on.map(t=>KLAB[t]||t).join(' + ')}}
  if(CURV==='list'){const ft=$('#ft').value;if(ft)return{set:new Set(ft==='wall'?['wall','iwall','sw']:[ft]),label:ft==='wall'?'Walls (incl. shear walls, as in the report)':(TN[ft]||ft)}}
  return null}
-function kpis(){if(SEC()==='civil'){const ks=Object.keys(G.els).filter(isCiv),n=ks.length,c=l=>ks.filter(k=>civLvl(k)>=l).length;const k=(lab,v,t,cl)=>`<div class="kpi"><b>${v} <small style="font-size:11px;color:var(--mute)">/ ${t}</small></b><span>${lab} · ${t?Math.round(v/t*100):0}%</span><i><em style="width:${t?v/t*100:0}%;background:${cl}"></em></i></div>`;
+function kpis(){if(SEC()==='fin')return finKpis();if(SEC()==='civil'){const ks=Object.keys(G.els).filter(isCiv),n=ks.length,c=l=>ks.filter(k=>civLvl(k)>=l).length;const k=(lab,v,t,cl)=>`<div class="kpi"><b>${v} <small style="font-size:11px;color:var(--mute)">/ ${t}</small></b><span>${lab} · ${t?Math.round(v/t*100):0}%</span><i><em style="width:${t?v/t*100:0}%;background:${cl}"></em></i></div>`;
   $('#kpis').innerHTML=k('Excavated',c(1),n,CST[0][2])+k('Poured',c(4),n,CST[3][2])+k('Backfilled',c(6),n,CST[5][2]);$('#kpif').textContent='Concrete works · all active items';return}
  const F=kpiFilter();const cnt=v=>({tot:v.length,cast:v.filter(x=>isD(x.cast)).length,dl:v.filter(x=>isD(x.dl)).length,inst:v.filter(x=>isD(x.inst)).length});let T=cnt(Object.values(D.st));
  if(F){const S=F.set,row=n=>(D.summ||[]).find(r=>r.n===n&&r.tot),add=(a,b)=>({tot:a.tot+b.tot,cast:a.cast+(b.cast||0),dl:a.dl+(b.dl||0),inst:a.inst+(b.inst||0)});
@@ -544,19 +588,108 @@ function paint3(){if(!T3)return;const CIVS=SEC()==='civil',gnd=$('#c3gnd').check
 const CIVIL=[['Boundary wall foundation','C-035 · grade beam / retaining wall'],['Power transformer foundations','C-027 · incl. steel gratings'],['Firewall foundations','C-034 · EA-1119459'],['GIB foundation','C-036'],['Auxiliary transformer foundation','C-032'],['Transformer cable tunnels','2050 mm tunnels · EA-1119459'],['Lighting poles & lightning mast foundations','C-047'],['Walkway around the building','C-015 · steps, ramps, sidewalk'],['Water tank foundation','C-037'],['Manholes, duct banks & trenches','C-044'],['Septic tank & soak pit','C-039'],['Roof HVAC (PACU) & duct pads','C-045'],['Main building substructure (raft, basement walls, GF slab)','C-023 IFC'],['Direct-buried duct banks (PVC sleeves)','C-044 · HV / MV / LV / aux. sleeves'],['Concrete air ducts (HVAC fans FAN-01…06)','C-023 · 150 mm RC duct + shaft']];
 function civg(){const cnt=g=>{if(!G)return'';const a=Object.keys(G.els).filter(isCiv).filter(k=>CGRP(k)===g);return `${a.filter(k=>civLvl(k)>=4).length} / ${a.length} poured`};const ACT={0:['bwf',41,'EA-1119454 Rev B'],1:['tr',45,'EA-1119450 IFC'],2:['fwf',49,'EA-1119459 Rev D'],3:['gib',50,'EA-1119451 Rev B'],4:['aux',53,'EA-1119448 Rev B'],6:['lm',56,'EA-1119453 Rev B'],7:['sw',59,'EA-1119446 Rev C'],8:['wt',61,'EA-1119456 Rev B'],9:['mh',66,'EA-1119455 Rev C'],10:['sep',62,'EA-1119447 Rev B'],11:['pacu',64,'EA-1119460 Rev B'],12:['sub',68,'EA-1119452 IFC'],13:['db',66,'EA-1119455 Rev C'],14:['ad',68,'EA-1119452 IFC']};
  $('#civg').innerHTML=CIVIL.map((c,i)=>ACT[i]?`<div class="card act" data-op="${ACT[i][1]}"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])} · ${ACT[i][2]}</small><br><span class="st">Active — ${cnt(ACT[i][0])}</span></div>`:i===5?`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Included in item 2</span></div>`:i===0?`<div class="card act" id="civ1"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])} · EA-1119454 Rev B</small><br><span class="st">Active — ${G?Object.keys(G.els).filter(isCiv).filter(k=>civLvl(k)>=4).length:0} / ${G?Object.keys(G.els).filter(isCiv).length:0} poured</span></div>`:`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Planned</span></div>`).join('');$('#civg').querySelectorAll('[data-op]').forEach(a=>a.onclick=()=>{view('drawings');openSheet(+a.dataset.op)})}civg();
-function section(s){document.body.dataset.sec=s;document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));$('#det').classList.remove('on');sel=null;const f=G&&G.sheets.find(x=>(x.pkg||'precast')===s);if(f)openSheet(f.p);view(s==='civil'?'civil':'drawings');refresh()}
+function section(s){document.body.dataset.sec=s;document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));$('#det').classList.remove('on');sel=null;const f=G&&G.sheets.find(x=>(x.pkg||'precast')===s);if(f)openSheet(f.p);view(s==='civil'?'civil':s==='fin'?'fin':'drawings');refresh()}
 document.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>section(b.dataset.s));
 {const set=m=>{$('#m3ctl').classList.toggle('min',m);$('#m3tog').setAttribute('aria-expanded',String(!m));try{localStorage.setItem('tyb-m3min',m?'1':'')}catch(e){}};
  try{if(localStorage.getItem('tyb-m3min'))set(true)}catch(e){}
  $('#m3tog').onclick=()=>set(!$('#m3ctl').classList.contains('min'))}
 $('#m3fs').onclick=()=>{const b=$('#m3');b.classList.toggle('fs');$('#m3fs').textContent=b.classList.contains('fs')?'✕ Exit full screen':'⛶ Full screen'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#m3').classList.contains('fs'))$('#m3fs').click()});
+// ================= FINISHING WORKS =================
+let FC=null,FIN={st:{}},FFL='GF',FGRP='all',FROOM=null,FSAVE=null;
+const FHEX={none:'#d5d9df',part:'#e9a100',done:'#1e9e58'};
+function fSteps(it){return FC.steps[it.st||it.g]}
+function fDone(it){const s=FIN.st[it.id]||[];return fSteps(it).map((_,i)=>s[i]||null)}
+function fPct(it){const d=fDone(it);return d.filter(Boolean).length/d.length}
+function fW(it){return it.u==='m²'&&it.q>0?it.q:1}
+function fAgg(list){let w=0,a=0;for(const it of list){const k=fW(it);w+=k;a+=k*fPct(it)}return w?a/w:0}
+function fItems(g){return FC.items.filter(it=>g==='all'||it.g===g||(g==='tilesan'&&(it.g==='tile'||it.g==='san')))}
+function fStepAgg(list){// per-step % for a homogeneous list
+ const st=fSteps(list[0]);return st.map((n,i)=>{let w=0,a=0;for(const it of list){const k=fW(it);w+=k;if(fDone(it)[i])a+=k}return[n,w?a/w:0]})}
+const fpc=v=>Math.round(v*1000)/10;
+function fPip(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function fCol(p){return p<=0?FHEX.none:p>=1?FHEX.done:FHEX.part}
+async function finLoad(){try{FC=await (await fetch('data/finish.json?v='+Date.now())).json()}catch(e){console.warn('finish catalogue',e);return}
+ try{const r=await sb('tyb_finish?id=eq.current&select=data');if(r&&r[0]&&r[0].data&&r[0].data.st)FIN=r[0].data}catch(e){console.warn('load finish',e)}
+ finInit();if(SEC()==='fin')refresh()}
+function finSave(){clearTimeout(FSAVE);FSAVE=setTimeout(async()=>{try{await sb('tyb_finish',{method:'POST',auth:true,prefer:'resolution=merge-duplicates,return=minimal',body:JSON.stringify({id:'current',data:FIN,updated_at:new Date().toISOString()})});toast('Saved')}catch(e){toast('Save failed: '+e.message)}},600)}
+function finSet(id,i,val){const it=FC.items.find(x=>x.id===id);const a=fDone(it);a[i]=val||null;FIN.st[id]=a;finSave()}
+function finDate(){return $('#fdate').value||new Date().toISOString().slice(0,10)}
+function finInit(){if(!FC||finInit.ok)return;finInit.ok=1;
+ $('#fgrp').innerHTML='<option value="all">All works</option>'+FC.groups.map(([g,n])=>`<option value="${g}">${esc(n)}</option>`).join('');
+ $('#frg').innerHTML='<option value="">All groups</option>'+FC.groups.map(([g,n])=>`<option value="${g}">${esc(n)}</option>`).join('');
+ $('#frr').innerHTML='<option value="">All rooms</option>'+FC.rooms.map(r=>`<option value="${r.id}">${esc(r.n)}</option>`).join('')+'<option value="EXT">External areas</option>';
+ $('#fdate').value=new Date().toISOString().slice(0,10);
+ $('#fgrp').onchange=e=>{FGRP=e.target.value;finPlan()};
+ document.querySelectorAll('[data-ffl]').forEach(b=>b.onclick=()=>{FFL=b.dataset.ffl;if(FROOM&&(FC.rooms.find(r=>r.id===FROOM)||{}).fl!==FFL)FROOM=null;document.querySelectorAll('[data-ffl]').forEach(x=>x.setAttribute('aria-pressed',x===b));finPlan()});
+ ['#frg','#frr','#frs','#frq'].forEach(s=>$(s).oninput=()=>finList());
+ $('#frepgen').onclick=finRep;$('#frepprint').onclick=()=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to print');w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Finishing Works — Progress Report</title><style>body{margin:0;background:#fff}'+$('#repcss').textContent+'</style></head><body><div id="repdoc">'+$('#frepdoc').innerHTML+'</div></body></html>');w.document.close();setTimeout(()=>{w.focus();w.print()},400)}}
+// ---- overview
+function finCards(){const g=FC.groups.map(([g,n,hx])=>{const L=fItems(g);if(!L.length)return'';const p=fAgg(L);
+  const steps=g==='new'?L.map(it=>[it.n,fPct(it)]):fStepAgg(L);const tot=L.reduce((s,it)=>s+(it.u==='m²'?it.q:0),0);
+  return `<div class="fcard" style="--c:${hx}"><h3>${esc(n)}<b>${fpc(p)}%</b></h3><div class="rp-bar"><i style="width:${fpc(p)}%"></i></div>
+  <p class="sub">${L.length} items${tot?` · ${Math.round(tot).toLocaleString()} m²`:''}</p>
+  ${steps.map(([s,v])=>`<div class="fst"><span>${esc(s)}</span><div class="rp-bar"><i style="width:${fpc(v)}%"></i></div><em>${fpc(v)}%</em></div>`).join('')}</div>`}).join('');
+ $('#fcards').innerHTML=g}
+function finPlan(){if(!FC)return;const rooms=FC.rooms.filter(r=>r.fl===FFL),pad=1500,W=38860,H=FFL==='B'?5000:22560;
+ const items=it=>FC.items.filter(x=>x.room===it&&(FGRP==='all'||x.g===FGRP));
+ let s=`<svg viewBox="${-pad} ${-pad} ${W+2*pad} ${H+2*pad}" class="fplan" role="img" aria-label="Floor plan ${FFL}">`;
+ // grid
+ for(const[k,x]of Object.entries(FC.X))s+=`<line x1="${x}" y1="-700" x2="${x}" y2="${H+300}" class="fg"/><text x="${x}" y="-850" class="fgt">${k}</text>`;
+ for(const[k,y]of Object.entries(FC.Y))if(y<=H)s+=`<line x1="-700" y1="${y}" x2="${W+300}" y2="${y}" class="fg"/><text x="-1000" y="${y+250}" class="fgt">${k}</text>`;
+ for(const r of rooms){const L=items(r.id),p=L.length?fAgg(L):null;
+  const pts=r.poly.map(q=>q.join(',')).join(' ');
+  s+=`<g class="froom${FROOM===r.id?' sel':''}" data-r="${r.id}"><polygon points="${pts}" style="fill:${p==null?'#f3f4f6':fCol(p)};fill-opacity:${p==null?1:.18+.5*p}"/>`;
+  const cx=r.poly.reduce((a,q)=>a+q[0],0)/r.poly.length,cy=r.poly.reduce((a,q)=>a+q[1],0)/r.poly.length,small=r.a<40;
+  s+=`<g class="fws">`+L.filter(x=>x.seg).map(w=>{let[[a,b],[c,d]]=w.seg;const L2=Math.hypot(c-a,d-b),nx=-(d-b)/L2,ny=(c-a)/L2,o=200,mx=(a+c)/2,my=(b+d)/2,sg=fPip(mx+nx*o,my+ny*o,r.poly)?1:-1,ex=(c-a)/L2*200,ey=(d-b)/L2*200;
+   a+=nx*o*sg+ex;b+=ny*o*sg+ey;c+=nx*o*sg-ex;d+=ny*o*sg-ey;return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="fwall" style="stroke:${fCol(fPct(w))}"><title>${esc(w.n)} — ${fpc(fPct(w))}%</title></line>`}).join('')+'</g>';
+  s+=`<text x="${cx}" y="${cy}" class="frt${small?' sm':''}">${esc(r.n)}</text>${p==null?'':`<text x="${cx}" y="${cy+(small?520:900)}" class="frp${small?' sm':''}">${fpc(p)}%</text>`}</g>`}
+ s+='</svg>';$('#fplan').innerHTML=s;
+ $('#fplan').querySelectorAll('.froom').forEach(g=>g.onclick=()=>{FROOM=g.dataset.r;finPlan();finRoom()});
+ finRoom()}
+function finChips(it){const st=fSteps(it),d=fDone(it),ed=!!SESSION;
+ return `<div class="fchips">${st.map((n,i)=>`<button class="fchip${d[i]?' on':''}" ${ed?'':'disabled'} data-i="${it.id}" data-s="${i}" title="${d[i]?'Done '+d[i]:'Not done'}">${d[i]?'✓ ':''}${esc(n)}${d[i]?`<small>${d[i].slice(5).split('-').reverse().join('/')}</small>`:''}</button>`).join('')}</div>`}
+function finWire(root){root.querySelectorAll('.fchip').forEach(b=>b.onclick=()=>{const it=FC.items.find(x=>x.id===b.dataset.i),i=+b.dataset.s,d=fDone(it);
+  if(d[i]){if(!confirm(`Clear "${fSteps(it)[i]}" for ${it.n}?`))return;finSet(it.id,i,null)}else finSet(it.id,i,finDate());refresh()});
+ root.querySelectorAll('[data-bulk]').forEach(sel=>sel.onchange=()=>{const[g,room]=sel.dataset.bulk.split('|'),i=+sel.value;if(sel.value==='')return;
+  const L=FC.items.filter(x=>x.room===room&&x.g===g);const n=L.filter(x=>!fDone(x)[i]).length;
+  if(n&&confirm(`Mark "${fSteps(L[0])[i]}" done on ${finDate()} for ${n} item(s) in this room?`)){L.forEach(x=>{if(!fDone(x)[i]){const a=fDone(x);a[i]=finDate();FIN.st[x.id]=a}});finSave();refresh()}else sel.value=''})}
+function finRoom(){const el=$('#froom');if(!FROOM){el.innerHTML='<p class="sub">Click a room on the plan to see its walls, ceiling, floor, doors and fittings.</p>';return}
+ const r=FC.rooms.find(x=>x.id===FROOM)||{n:'External areas',id:'EXT'},L=FC.items.filter(x=>x.room===FROOM);
+ const by={};L.forEach(it=>(by[it.g]=by[it.g]||[]).push(it));
+ el.innerHTML=`<h3>${esc(r.n)} <b>${fpc(fAgg(L))}%</b></h3>${r.a?`<p class="sub">${r.a} m² floor · clear height ≈ ${r.h} m (approx.)</p>`:''}`+
+ FC.groups.filter(([g])=>by[g]).map(([g,n,hx])=>`<div class="fgrp" style="--c:${hx}"><h4>${esc(n)} <span>${fpc(fAgg(by[g]))}%</span>
+  ${SESSION&&g!=='new'?`<select data-bulk="${g}|${FROOM}" aria-label="Mark a step done for the whole room"><option value="">Mark all…</option>${fSteps(by[g][0]).map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join('')}</select>`:''}</h4>
+  ${by[g].map(it=>`<div class="fit"><div><b>${esc(it.n)}</b><span class="sub">${esc(it.spec)}${it.u==='m²'&&it.q?` · ${it.q} m²`:''}</span></div>${finChips(it)}</div>`).join('')}</div>`).join('');
+ finWire(el)}
+// ---- register
+function finList(){if(!FC)return;const g=$('#frg').value,rm=$('#frr').value,s=$('#frs').value,q=$('#frq').value.trim().toLowerCase();
+ const L=FC.items.filter(it=>(!g||it.g===g)&&(!rm||it.room===rm)&&(!q||(it.n+' '+it.spec+' '+it.id).toLowerCase().includes(q))&&(!s||(s==='done'?fPct(it)>=1:s==='none'?fPct(it)<=0:fPct(it)>0&&fPct(it)<1)));
+ const RN=Object.fromEntries(FC.rooms.map(r=>[r.id,r.n]));RN.EXT='External areas';
+ $('#fsum').innerHTML=`${L.length} items · ${fpc(fAgg(L))}% complete${SESSION?' · click a step to mark it done on the selected date, click again to clear':''}`;
+ $('#ftb').innerHTML=L.map(it=>`<tr><td>${esc(RN[it.room]||it.room)}</td><td>${esc((FC.groups.find(x=>x[0]===it.g)||[])[1]||it.g)}</td><td><b>${esc(it.n)}</b><div class="sub">${esc(it.spec)}</div></td><td class="num">${it.q?it.q:''} ${it.q?it.u:''}</td><td>${finChips(it)}</td><td class="num"><b>${fpc(fPct(it))}%</b></td></tr>`).join('')||'<tr><td colspan="6" class="sub">No items match.</td></tr>';
+ finWire($('#ftb'))}
+// ---- report
+function finRep(){const d=new Date().toISOString().slice(0,10),L=FC.items,p=fAgg(L);
+ const grp=FC.groups.map(([g,n,hx])=>{const G=fItems(g);if(!G.length)return'';const st=g==='new'?G.map(it=>[it.n,fPct(it)]):fStepAgg(G);
+  return `<section class="rp-s" style="--c:${hx}"><h2><span>${esc(n)}</span><span>${fpc(fAgg(G))}%</span></h2><div class="rp-bt">${st.map(([s,v])=>`<div><span>${esc(s)}</span><div class="rp-bar"><i style="width:${fpc(v)}%"></i></div><em>${fpc(v)}%</em></div>`).join('')}</div></section>`}).join('');
+ const rows=FC.rooms.concat([{id:'EXT',n:'External areas'}]).map(r=>{const R=FC.items.filter(x=>x.room===r.id);if(!R.length)return'';const c=g=>{const X=R.filter(x=>x.g===g);return X.length?fpc(fAgg(X))+'%':'—'};
+  return `<tr><td>${esc(r.n)}</td>${FC.groups.map(([g])=>`<td>${c(g)}</td>`).join('')}<td><b>${fpc(fAgg(R))}%</b></td></tr>`}).join('');
+ $('#frepdoc').innerHTML=`<div class="rp"><div class="rp-h"><div><h1>Finishing Works — Progress Report</h1><p>Taybah 115/13.8 kV Substation · Status as of ${d}</p><p>Prepared by ${esc($('#repby')?$('#repby').value:'Tareg Al-Jaafari Contracting Co.')}</p></div></div>
+ <div class="rp-k"><div style="--c:#1e9e58"><span>Overall finishing progress</span><b>${fpc(p)}%</b><div class="rp-bar"><i style="width:${fpc(p)}%"></i></div><span>${L.length} tracked items (area-weighted)</span></div></div>
+ ${grp}<table class="rp-t"><thead><tr><th>Room / area</th>${FC.groups.map(([,n])=>`<th>${esc(n)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows}</tbody></table>
+ <div class="rp-f"><span>Source: ${esc(FC.rev)}. Quantities are approximate (grid dimensions × clear height).</span></div></div>`}
+function finKpis(){if(!FC){$('#kpis').innerHTML='';return}const k=(lab,g,cl)=>{const p=fAgg(fItems(g));return `<div class="kpi"><b>${fpc(p)}%</b><span>${lab}</span><i><em style="width:${fpc(p)}%;background:${cl}"></em></i></div>`};
+ $('#kpis').innerHTML=k('Painting','paint','#e9a100')+k('Epoxy','epoxy','#2f6fd6')+k('Doors','door','#8a4fd1')+k('Tiles & sanitary','tilesan','#1e9e58');$('#kpif').textContent='Finishing works · area-weighted'}
+function finRefresh(){if(!FC||SEC()!=='fin')return;finCards();finPlan();finList()}
+
+finLoad();
 // ---------- views & modes
-function view(v){CURV=v;setTimeout(kpis,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily','civil','clist','report'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));if(v==='report')repInit();
+function view(v){CURV=v;setTimeout(kpis,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily','civil','clist','report','fin','flist','frep'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));if(v==='report')repInit();if(v==='frep'&&FC)finRep();
  {const hv=(SEC()==='civil'&&v!=='civil'?'civil-':'')+v;if(location.hash!=='#'+hv)history.replaceState(null,'','#'+hv)}if(v==='model')init3();if(v==='drawings'&&cur)setTimeout(fit,0)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>view(b.dataset.v));
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('tyb-mode',mode)}catch(e){}refresh()});
-function refresh(){if(G){clist();civg()}daily();legend();kpis();sheetList();drawOv();list();sums();paint3();if(sel&&$('#det').classList.contains('on'))select(sel)}
+function refresh(){finRefresh();if(G){clist();civg()}daily();legend();kpis();sheetList();drawOv();list();sums();paint3();if(sel&&$('#det').classList.contains('on'))select(sel)}
 // ---------- daily report
 let LASTNEW=null,UPLOGS=[];
 function actDates(){const c={};for(const s of Object.values(D.st))for(const f of['cast','dl','inst'])if(isD(s[f])){c[s[f]]=c[s[f]]||{cast:0,dl:0,inst:0};c[s[f]][f]++}return c}
@@ -669,7 +802,7 @@ function saveSess(d){SESSION={access_token:d.access_token,refresh_token:d.refres
 async function authReq(grant,body){const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error_description||d.msg||'Sign-in failed');saveSess(d);return d}
 async function token(){if(!SESSION)return null;if(Date.now()>SESSION.expires_at-60000){try{await authReq('refresh_token',{refresh_token:SESSION.refresh_token})}catch(e){signOut();return null}}return SESSION.access_token}
 function signOut(){SESSION=null;try{localStorage.removeItem('tyb-session2')}catch(e){};adminUI()}
-function adminUI(){$('#uplbtn').hidden=!SESSION;$('#undoup').hidden=!SESSION;$('#xport').hidden=!SESSION;$('#signin').textContent=SESSION?'Sign out':'🔒 Admin'}
+function adminUI(){$('#uplbtn').hidden=!SESSION;$('#undoup').hidden=!SESSION;$('#xport').hidden=!SESSION;$('#signin').textContent=SESSION?'Sign out':'🔒 Admin';try{finRefresh()}catch(e){}}
 async function sb(path,opt={}){const t=opt.auth?await token():null;if(opt.auth&&!t)throw new Error('not signed in');const h={apikey:SB_KEY,Authorization:'Bearer '+(t||SB_KEY),'Content-Type':'application/json'};if(opt.prefer)h.Prefer=opt.prefer;
  const r=await fetch(SB_URL+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body});if(!r.ok)throw new Error(await r.text());return(r.headers.get('content-type')||'').includes('json')?r.json():null}
 $('#signin').onclick=()=>{if(SESSION){signOut();toast('Signed out');return}$('#lerr').textContent='';$('#logindlg').showModal()};
@@ -789,7 +922,7 @@ $('#undoup').onclick=async()=>{let r;try{r=await sb('tyb_files?id=eq.backup&sele
 (async()=>{try{const[g,b]=await Promise.all([fetch('data/geo.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()),fetch('data/base.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json())]);G=g;D=normSt(b);}catch(e){$('#ld').textContent='Could not load data';return}
  try{const m=localStorage.getItem('tyb-mode');if(m){mode=m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m))}}catch(e){}
  try{UPLOGS=JSON.parse(localStorage.getItem('tyb-uplogs')||'[]')}catch(e){}
- refresh();openSheet(7);const h=location.hash.slice(1);view(['drawings','model','list','daily'].includes(h)?h:'drawings');if(h==='civil'||h.startsWith('civil-')){section('civil');const v=h.slice(6);if(['drawings','model','clist'].includes(v))view(v)}
+ refresh();openSheet(7);const h=location.hash.slice(1);view(['drawings','model','list','daily'].includes(h)?h:'drawings');if(h==='civil'||h.startsWith('civil-')){section('civil');const v=h.slice(6);if(['drawings','model','clist'].includes(v))view(v)}if(['fin','flist','frep'].includes(h)){section('fin');view(h)}
  
  adminUI();
  try{const c=await sb('tyb_civil?id=eq.current&select=data');if(c&&c[0]&&c[0].data&&c[0].data.st){CIV=c[0].data;refresh()}}catch(e){console.warn('load civil',e)}
