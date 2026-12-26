@@ -793,8 +793,9 @@ function repShot(S,stage){init3();if(!T3)return null;const{R,C,O,meshes}=T3,F=st
  const d=rad/Math.sin(THREE.MathUtils.degToRad(C.fov/2))*(C.aspect<1?1/C.aspect:1)*0.82;C.position.copy(ctr).addScaledVector(dir,d);C.lookAt(ctr);
  R.setPixelRatio(1);R.setSize(W,H,false);R.setClearColor(0xffffff,1);R.render(T3.S,C);const url=R.domElement.toDataURL('image/jpeg',.9);
  R.setClearColor(0x000000,0);R.setPixelRatio(pr);R.setSize(sz.x,sz.y,false);C.aspect=a0;C.position.copy(p0);O.target.copy(t0);C.updateProjectionMatrix();O.update();paint3();return url}
+function lastReg(){const t=new Date().toISOString().slice(0,10);let m=String(D.date||'');for(const x of Object.values(D.st||{}))for(const f of['cast','dl','inst']){const v=x[f];if(isD(v)&&v<=t&&v>m)m=v}return m}
 function repPrint(){const w=window.open('','_blank');if(!w){toast('Allow pop-ups to print the report');return}
- w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc($('#reptitle').value)+' — '+esc(D.date||'')+'</title><style>body{margin:0;background:#fff}'+$('#repcss').textContent+'</style></head><body><div id="repdoc">'+$('#repdoc').innerHTML+'</div></body></html>');w.document.close();
+ w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc($('#reptitle').value)+' — '+esc(lastReg())+'</title><style>body{margin:0;background:#fff}'+$('#repcss').textContent+'</style></head><body><div id="repdoc">'+$('#repdoc').innerHTML+'</div></body></html>');w.document.close();
  const go=()=>{w.focus();w.print()};const im=[...w.document.images];let n=im.filter(i=>!i.complete).length;if(!n)setTimeout(go,300);else im.forEach(i=>i.onload=()=>{if(--n===0)setTimeout(go,200)})}
 function repGen(){const S=new Set([...document.querySelectorAll('[data-rt]:checked')].map(c=>c.dataset.rt));if(!S.size){$('#repmsg').textContent='Select at least one element type.';return}
  if(!window.THREE){$('#repmsg').textContent='3D engine still loading — try again in a moment.';return}
@@ -810,13 +811,13 @@ function repGen(){const S=new Set([...document.querySelectorAll('[data-rt]:check
   <div class="rp-bt">${types.map(t=>{const a=TA[t];return `<div><span>${esc(KLAB[t]||TN[t]||t)}</span><div class="rp-bar"><i style="width:${pc(a[f],a.tot)}%"></i></div><em>${a[f]} / ${a.tot} · ${pc(a[f],a.tot)}%</em></div>`}).join('')}</div></section>`;
  const now=new Date().toISOString().slice(0,10);
  $('#repdoc').innerHTML=`<div class="rp"><div class="rp-h"><div><h1>${esc($('#reptitle').value)}</h1><div style="font-size:13px;color:#333;margin-top:4px">Taybah 115/13.8 kV Substation · ${esc($('#repref').value)}</div></div>
-  <div class="m">Status as of <b>${esc(D.date||'')}</b><br>Prepared by ${esc($('#repby').value)}<br>Issued ${now}</div></div>
+  <div class="m">Status as of <b>${esc(lastReg())}</b><br>Prepared by ${esc($('#repby').value)}<br>Issued ${now}</div></div>
   <div style="font-size:12.5px;color:#333">Elements included: ${types.map(t=>esc(KLAB[t]||TN[t]||t)).join(' · ')}</div>
   <div class="rp-k">${ST.map(kcard).join('')}</div>
   <table><thead><tr><th>Element</th><th>Total</th><th>Cast</th><th>%</th><th>Delivered</th><th>%</th><th>Installed</th><th>%</th></tr></thead><tbody>${rows}</tbody>
   <tfoot><tr><td>Total</td><td>${A.tot}</td><td>${A.cast}</td><td>${pc(A.cast,A.tot)}%</td><td>${A.dl}</td><td>${pc(A.dl,A.tot)}%</td><td>${A.inst}</td><td>${pc(A.inst,A.tot)}%</td></tr></tfoot></table>
   ${ST.map(sec).join('')}
-  <div class="rp-f"><span>Source: daily precast report ${esc(D.src||'')} · All figures are counted element by element from the tracker (Excel dates + manual site entries).</span><span>Taybah SS — Site Tracker</span></div></div>`;
+  <div class="rp-f"><span>Source: daily precast report ${esc(D.src||'')} (${esc(D.date||'')}) + site entries up to ${esc(lastReg())} · All figures are counted element by element from the tracker (Excel dates + manual site entries).</span><span>Taybah SS — Site Tracker</span></div></div>`;
  $('#repprint').disabled=false;$('#repmsg').textContent='Report ready.'}
 function setDay(d){DAY=d;daily();if(mode==='day'){legend();sheetList();drawOv();paint3()}}
 $('#dday').addEventListener('change',e=>{if(isD(e.target.value))setDay(e.target.value)});
