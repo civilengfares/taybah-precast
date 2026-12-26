@@ -817,7 +817,7 @@ function repGen(){const S=new Set([...document.querySelectorAll('[data-rt]:check
   <table><thead><tr><th>Element</th><th>Total</th><th>Cast</th><th>%</th><th>Delivered</th><th>%</th><th>Installed</th><th>%</th></tr></thead><tbody>${rows}</tbody>
   <tfoot><tr><td>Total</td><td>${A.tot}</td><td>${A.cast}</td><td>${pc(A.cast,A.tot)}%</td><td>${A.dl}</td><td>${pc(A.dl,A.tot)}%</td><td>${A.inst}</td><td>${pc(A.inst,A.tot)}%</td></tr></tfoot></table>
   ${ST.map(sec).join('')}
-  <div class="rp-f"><span>Source: daily precast report ${esc(D.src||'')} (${esc(D.date||'')}) + site entries up to ${esc(lastReg())} · All figures are counted element by element from the tracker (Excel dates + manual site entries).</span><span>Taybah SS — Site Tracker</span></div></div>`;
+  <div class="rp-f"><span>All figures are counted element by element from the tracker (Excel dates + manual site entries).</span><span>Taybah SS — Site Tracker</span></div></div>`;
  $('#repprint').disabled=false;$('#repmsg').textContent='Report ready.'}
 function setDay(d){DAY=d;daily();if(mode==='day'){legend();sheetList();drawOv();paint3()}}
 $('#dday').addEventListener('change',e=>{if(isD(e.target.value))setDay(e.target.value)});
