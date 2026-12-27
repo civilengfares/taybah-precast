@@ -1,0 +1,58 @@
+{
+ "src": "Approved baseline Rev.01 (4400023404-BL) \u00b7 forecast from updated schedule 17-12-2026 (4400023404-UP-SAP)",
+ "start": "2026-03-29",
+ "finish": "2028-06-29",
+ "forecastFinish": "2028-09-07",
+ "dataDate": "2026-12-17",
+ "ms": [
+  {
+   "id": "A.GN10",
+   "n": "Project start",
+   "bl": "2026-03-29",
+   "act": "2026-03-30",
+   "s": "Project start"
+  },
+  {
+   "id": "A.GN20",
+   "n": "Dust-free building readiness",
+   "bl": "2027-03-15",
+   "fc": "2027-02-10",
+   "s": "Dust-free building"
+  },
+  {
+   "id": "A.SS.EM1310",
+   "n": "Delivery of material at site",
+   "bl": "2027-03-30",
+   "fc": "2027-05-10",
+   "s": "Material at site"
+  },
+  {
+   "id": "A.GN30",
+   "n": "Power transformer foundation readiness",
+   "bl": "2027-05-01",
+   "fc": "2027-04-18",
+   "s": "Transformer foundation"
+  },
+  {
+   "id": "A.GN40",
+   "n": "Technical Completion Certificate (TCC)",
+   "bl": "2028-01-29",
+   "fc": "2028-04-12",
+   "s": "TCC"
+  },
+  {
+   "id": "A.GN50",
+   "n": "Preliminary Acceptance Certificate (PAC)",
+   "bl": "2028-03-29",
+   "fc": "2028-06-11",
+   "s": "PAC"
+  },
+  {
+   "id": "A.GN60",
+   "n": "Final Acceptance Certificate (FAC) \u00b7 Project finish",
+   "bl": "2028-06-29",
+   "fc": "2028-09-07",
+   "s": "FAC \u00b7 Finish"
+  }
+ ]
+}

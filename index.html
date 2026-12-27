@@ -157,6 +157,16 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#f2f1ec,#262a2f)}
 .fchip.on{background:#1e9e58;border-color:#1e9e58;color:#fff}.fchip small{margin-inline-start:4px;opacity:.85}.fchip:disabled{cursor:default}
 #ftb td{vertical-align:top}.num{text-align:right;white-space:nowrap}
 .hdr-fin,body[data-sec=fin] .hdr-pc{display:none}body[data-sec=fin] .hdr-fin{display:block}
+#htl{display:none}body[data-sec=home] #htl{display:block;position:absolute;left:14px;right:14px;bottom:12px;z-index:5}
+.tl{background:color-mix(in srgb,var(--panel) 93%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 16px 12px;box-shadow:0 6px 24px #0002;backdrop-filter:blur(4px);font-size:12.5px}
+.tl-h{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline}.tl-h b{font-size:15px}.tl-h .big{font-size:22px;font-weight:700;color:#c2410c}
+.tl-bar{position:relative;height:12px;border-radius:6px;background:var(--line);margin:8px 0 4px;overflow:visible}.tl-bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#2f6fd6,#1e9e58)}
+.tl-now{position:absolute;top:-5px;bottom:-5px;width:2px;background:#111}.tl-now span{position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap}
+.tl-ends{display:flex;justify-content:space-between;color:var(--mute)}
+.tl-ms{position:relative;height:112px;margin-top:6px;border-top:1px dashed var(--line)}
+.tl-m{position:absolute;top:0;transform:translateX(-50%);text-align:center;width:128px;line-height:1.15;white-space:nowrap}.tl-d{position:absolute;top:-7px;width:11px;height:11px;margin-left:-6px;background:var(--c);transform:rotate(45deg);border:2px solid var(--panel);z-index:2}.tl-st{position:absolute;top:2px;width:1px;background:#9aa0a8}.tl-m{background:var(--panel);padding:1px 4px;border-radius:4px}
+.tl-m b{display:block;font-size:11.5px}.tl-m small{display:block;color:var(--mute);font-size:10.5px}
+.tl-fc{position:absolute;top:-4px;width:9px;height:9px;border-radius:50%;background:#c2410c;transform:translateX(-50%)}
 #home{display:none}body[data-sec=home] #v-model{position:relative}
 body[data-sec=home] #home{display:block;position:absolute;left:14px;top:14px;z-index:5;max-width:min(470px,calc(100% - 28px))}
 body[data-sec=home] nav .tab,body[data-sec=home] nav .mode,body[data-sec=home] #uplbtn,body[data-sec=home] #undoup,body[data-sec=home] nav .sep,body[data-sec=home] .legend,body[data-sec=home] #kpis,body[data-sec=home] #kpif,body[data-sec=home] #m3ctl,body[data-sec=home] #m3fs,body[data-sec=home] #m3note,body[data-sec=home] .hdr-pc{display:none!important}
@@ -272,6 +282,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
     <div id="home"><div class="hcard"><div class="hk">SEC · National Grid SA — C&amp;EMPD</div><h2>Construction of Taybah 115/13.8 kV Substation &amp; its Connection</h2>
       <div class="hm"><span>Contract No. <b>4400023404</b></span><span>Contractor <b>Tareg Al-Jaafari Contracting Co.</b></span><span>Precast <b>KPC Precast · KPC-653</b></span></div>
       <div class="hsec" id="hsec"></div><p class="sub" id="hdate"></p></div></div>
+    <div id="htl"></div>
     <div id="m3"><button class="btn" id="m3fs" type="button" title="Full screen 3D (Esc to exit)">⛶ Full screen</button>
       <div class="m3ctl" id="m3ctl"><button type="button" id="m3tog" class="m3tog" aria-expanded="true" title="Show / hide the layers panel">☰ Layers <span>▾</span></button><div id="m3body" style="display:grid;gap:6px">
         <div id="m3civ" style="display:grid;gap:6px">
@@ -759,7 +770,17 @@ function fin3Info(){const el=$('#f3info');if(!FITEM){el.innerHTML='Click a wall,
 
 function homeCam(){if(!T3)return;const{C,O,meshes}=T3,b=new THREE.Box3();meshes.forEach(m=>b.expandByObject(m));const c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),d=Math.max(sz.x,sz.z);
  C.position.set(c.x-d*.75,d*.85,c.z+d*1.05);O.target.set(c.x-sz.x*.22,0,c.z+sz.z*.05);C.updateProjectionMatrix();O.update()}
-function homeRefresh(){if(SEC()!=='home'||!$('#hsec'))return;const st=Object.values(D.st||{}),n=st.length||1,c=st.filter(x=>isD(x.cast)).length,d=st.filter(x=>isD(x.dl)).length,i=st.filter(x=>isD(x.inst)).length;
+
+let SCH=null;fetch('data/schedule.json?v='+Date.now()).then(r=>r.json()).then(j=>{SCH=j;homeRefresh()}).catch(()=>{});
+function homeTL(){if(!SCH)return;const D0=new Date(SCH.start),D1=new Date(SCH.finish),now=new Date(new Date().toISOString().slice(0,10)),day=864e5;
+ const tot=Math.round((D1-D0)/day),el=Math.max(0,Math.round((now-D0)/day)),rem=Math.round((D1-now)/day),FC_=new Date(SCH.forecastFinish),span=Math.max(D1,FC_)-D0;
+ const X=d=>Math.min(100,Math.max(0,(new Date(d)-D0)/span*100)),f=d=>{const x=new Date(d);return x.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})};
+ const rows=[];const ms=SCH.ms.map((m,i)=>{const x=X(m.bl);let r=0;while(rows[r]!=null&&x-rows[r]<13)r++;rows[r]=x;const done=!!m.act,late=m.fc&&m.fc>m.bl,c=done?'#1e9e58':late?'#c2410c':'#2f6fd6';
+  const L=Math.min(96,Math.max(4,x));return `<i class="tl-d" style="left:${x}%;--c:${c}"></i>${r?`<i class="tl-st" style="left:${x}%;height:${r*34+6}px"></i>`:''}<div class="tl-m" style="left:${L}%;top:${r*34+8}px;--c:${c}" title="${esc(m.id)} — baseline ${f(m.bl)}${m.fc?' · forecast '+f(m.fc):''}${m.act?' · actual '+f(m.act):''}"><b>${esc(m.s||m.n)}</b><small>${f(m.act||m.bl)}${m.fc&&m.fc!==m.bl?` → <span style="color:${late?'#c2410c':'#1e9e58'}">${f(m.fc)}</span>`:''}</small></div>`}).join('');
+ $('#htl').innerHTML=`<div class="tl"><div class="tl-h"><span>Contract start <b>${f(SCH.start)}</b></span><span>Contract finish <b>${f(SCH.finish)}</b></span><span>Duration <b>${tot}</b> days</span><span>Elapsed <b>${el}</b> days (${Math.round(el/tot*100)}%)</span><span>Remaining <span class="big">${rem}</span> days</span><span class="sub">Forecast finish ${f(SCH.forecastFinish)} (update ${f(SCH.dataDate)})</span></div>
+ <div class="tl-bar"><i style="width:${X(now)}%"></i><div class="tl-now" style="left:${X(now)}%"><span>Today</span></div><div class="tl-fc" style="left:${X(SCH.finish)}%;background:#111;border-radius:0;width:3px;height:20px;top:-4px" title="Contract finish"></div><div class="tl-fc" style="left:${X(SCH.forecastFinish)}%" title="Forecast finish ${f(SCH.forecastFinish)}"></div></div>
+ <div class="tl-ms">${ms}</div><div class="sub" style="margin-top:2px">◆ baseline milestone date → forecast · <span style="color:#c2410c">orange</span> = forecast later than baseline · ${esc(SCH.src)}</div></div>`}
+function homeRefresh(){if(SEC()!=='home'||!$('#hsec'))return;homeTL();const st=Object.values(D.st||{}),n=st.length||1,c=st.filter(x=>isD(x.cast)).length,d=st.filter(x=>isD(x.dl)).length,i=st.filter(x=>isD(x.inst)).length;
  const pc=(v,t)=>t?Math.round(v/t*1000)/10:0;let civ=null;if(G){const ks=Object.keys(G.els).filter(isCiv);if(ks.length)civ=ks.reduce((a,k)=>a+civLvl(k),0)/(ks.length*6)}
  const fin=FC?fAgg(FC.items):null;
  const card=(s,ic,t,sub,p,cl)=>`<button data-go="${s}"><span class="ic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><span class="pc" style="color:${cl}">${p==null?'…':p+'%'}</span><span class="bar"><i style="width:${p||0}%;background:${cl}"></i></span></button>`;
