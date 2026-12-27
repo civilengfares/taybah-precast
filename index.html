@@ -88,7 +88,7 @@ aside#det.on{display:block}
 .dhead h2{margin:0;font-size:22px}
 .dpick{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .dpick input{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:42px}
-.repwrap{}#v-report{overflow:auto}#repwrap{width:100%;max-width:1100px;margin:0 auto;padding:16px}
+.repwrap{}#v-report{overflow:auto}#v-pqty{overflow:auto}#pqwrap{max-width:1200px;margin:0 auto;padding:16px}#pqwrap h3{margin:18px 0 6px;font-size:16px}#pqwrap table{font-size:13px}#pqwrap th,#pqwrap td{border:1px solid var(--line);padding:5px 8px;text-align:center;white-space:nowrap}#pqwrap th{background:#1f3a5f;color:#fff;font-weight:600}#pqwrap td.l{text-align:left}#pqwrap tr.tot td{font-weight:700;background:color-mix(in srgb,var(--acc) 10%,var(--panel))}#pqwrap details{margin:6px 0}#pqwrap summary{cursor:pointer;color:var(--acc);font-size:13px}#pqwrap .pc{color:var(--mute);font-size:11.5px;margin-left:4px}#pqwrap .note{color:var(--mute);font-size:12px;line-height:1.5;margin-top:10px}#repwrap{width:100%;max-width:1100px;margin:0 auto;padding:16px}
 .repctl{background:var(--card,#fff);border:1px solid #ddd;border-radius:12px;padding:14px 16px;margin-bottom:16px}
 .reprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.reprow label{font-size:13px;display:flex;gap:6px;align-items:center}.reprow input{font-size:14px;padding:5px 8px;min-width:220px}
 .btn.sm{padding:4px 10px;font-size:13px}.reptypes{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0 4px}.reptypes label{display:flex;gap:6px;align-items:center}
@@ -236,6 +236,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
   <button class="tab" role="tab" data-v="list" data-sec="precast" aria-selected="false">Register & Summary</button>
   <button class="tab" role="tab" data-v="clist" data-sec="civil" aria-selected="false">Register</button>
   <button class="tab" role="tab" data-v="daily" data-sec="precast" aria-selected="false">Daily Report</button>
+  <button class="tab" role="tab" data-v="pqty" data-sec="precast" aria-selected="false">Quantities</button>
   <button class="tab" role="tab" data-v="report" data-sec="precast" aria-selected="false">Progress Report</button>
   <span class="sep"></span>
   <button class="mode" data-m="prod" aria-pressed="true">Production</button>
@@ -387,6 +388,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
       <div id="dlog" class="sub"></div>
     </div>
   </section>
+  <section class="view" id="v-pqty"><div id="pqwrap"></div></section>
   <section class="view" id="v-report">
     <div id="repwrap">
       <div class="repctl no-print">
@@ -782,6 +784,20 @@ function fin3Info(){const el=$('#f3info');if(!FITEM){el.innerHTML='Click a wall,
 function homeCam(){if(!T3)return;const{C,O,meshes,R}=T3,b=new THREE.Box3();meshes.forEach(m=>b.expandByObject(m));const c=b.getCenter(new THREE.Vector3()),sph=b.getBoundingSphere(new THREE.Sphere());
  C.clearViewOffset();const t=Math.tan(C.fov*Math.PI/360),d=sph.radius*0.95/(t*Math.min(1,C.aspect));const dir=new THREE.Vector3(-0.55,0.62,0.78).normalize();
  O.target.copy(c);C.position.copy(c).addScaledVector(dir,d);C.updateProjectionMatrix();O.update()}
+let PQ=null;fetch('data/pqty.json?v='+Date.now()).then(r=>r.json()).then(j=>{PQ=j;if(CURV==='pqty')pqRender()}).catch(()=>{});
+const PQG=[['Main building',[['b_col','Columns','m³','Precast columns C50G / C60G'],['b_beam','Beams','m³','L-, rectangular and T-beams'],['b_stair','Stairs','m³','Precast flights & landings ST25'],['b_ext','External walls','m²','Insulated sandwich panels W26Mi (260 mm)'],['b_par','Parapet walls','m²','Parapet panels P15C'],['b_int','Internal walls','m²','Solid panels W15Gs (150 mm)'],['b_shw','Shear walls','m²','Shear walls SW20G (200 mm)']]],['Boundary wall',[['w_pan','Panels','m²','Precast panels W12Cs (120 mm)'],['w_col','Columns','m³','Precast columns CL35C (350×300) / CL40C (400×400)']]]];
+const PQS={fab:'Fab. drawing (title block volume)',sched:'Beam schedule EA-1119524 sh.26 + typical sections',twin:'Twin element ST25-08 (no fab. drawing yet)',model:'Net panel face from fab. geometry (openings deducted)',drw:'GA drawings EA-1119461 (heights per elevation)'};
+function pqRender(){const W=$('#pqwrap');if(!PQ){W.innerHTML='<p class="sub">Loading…</p>';return}
+ const st=k=>(D&&D.st&&D.st[k])||{},n=(v,u)=>v.toLocaleString('en-US',{minimumFractionDigits:u==='m³'?2:1,maximumFractionDigits:u==='m³'?2:1}),pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+ let h=`<h2 style="margin:4px 0 2px">Precast quantities</h2><div class="sub">Volumes in m³ for columns, beams and stairs; face area in m² for wall panels (net of openings). Progress columns use the dates registered on this page.</div>`;
+ for(const[gn,items]of PQG){h+=`<h3>${gn}</h3><table><thead><tr><th>Item</th><th>Description</th><th>No.</th><th>Unit</th><th>Total qty</th><th>Cast</th><th>Delivered</th><th>Installed</th></tr></thead><tbody>`;
+  const det=[];
+  for(const[g,name,u,desc]of items){const R=PQ.filter(r=>r.g===g);if(!R.length)continue;let T=0,C=0,Dl=0,I=0;R.forEach(r=>{const s=st(r.k);T+=r.q;if(!!s.cast||!!s.dl||!!s.inst)C+=r.q;if(!!s.dl||!!s.inst)Dl+=r.q;if(!!s.inst)I+=r.q});
+   h+=`<tr><td class="l"><b>${name}</b></td><td class="l">${desc}</td><td>${R.length}</td><td>${u}</td><td><b>${n(T,u)}</b></td><td>${n(C,u)}<span class="pc">${pc(C,T)}</span></td><td>${n(Dl,u)}<span class="pc">${pc(Dl,T)}</span></td><td>${n(I,u)}<span class="pc">${pc(I,T)}</span></td></tr>`;
+   det.push(`<details><summary>${name} — ${R.length} elements (${n(T,u)} ${u})</summary><table><thead><tr><th>Element</th>${R[0].sz!=null?'<th>Section</th>':''}${R[0].L!=null?'<th>Length (m)</th>':''}${R[0].H!=null?'<th>Height (m)</th>':''}<th>Qty (${u})</th>${R[0].v!=null?'<th>Concrete (m³)</th>':''}<th>Status</th><th>Source</th></tr></thead><tbody>${R.slice().sort((a,b)=>a.c.localeCompare(b.c)).map(r=>{const s=st(r.k),stt=!!s.inst?'Installed '+s.inst:!!s.dl?'Delivered '+s.dl:!!s.cast?'Cast '+s.cast:'—';return `<tr><td class="l">${esc(r.c)}</td>${r.sz!=null?`<td>${r.sz}</td>`:''}${r.L!=null?`<td>${r.L.toFixed(2)}</td>`:''}${r.H!=null?`<td>${r.H.toFixed(2)}</td>`:''}<td>${n(r.q,u)}</td>${r.v!=null?`<td>${r.v!=null?r.v.toFixed(2):''}</td>`:''}<td>${stt}</td><td class="l sub">${PQS[r.src]||r.src}</td></tr>`}).join('')}</tbody></table></details>`)}
+  h+=`</tbody></table>${det.join('')}`}
+ h+=`<div class="note"><b>Basis.</b> Columns and stairs: concrete volume from each element's approved fabrication drawing. Beams: web × depth plus ledge (L-beams one ledge, T-beams two; ledge 280 mm high) per beam schedule EA-1119524 sheet 26 and typical sections; 115-RF-B30LB-01 from its fabrication drawing. Wall panels: net face area (length × height minus openings) from the panel geometry; concrete volume of each panel from its fabrication drawing shown alongside. Boundary wall: panel face between column faces and column volumes from GA drawings EA-1119461 (column 350×300 / 400×400, height per elevation).</div>`;
+ W.innerHTML=h}
 let SCH=null;fetch('data/schedule.json?v='+Date.now()).then(r=>r.json()).then(j=>{SCH=j;homeRefresh()}).catch(()=>{});
 function homeTL(){if(!SCH)return;const D0=new Date(SCH.start),D1=new Date(SCH.finish),now=new Date(new Date().toISOString().slice(0,10)),day=864e5;
  const tot=Math.round((D1-D0)/day),el=Math.max(0,Math.round((now-D0)/day)),rem=Math.round((D1-now)/day),FC_=new Date(SCH.forecastFinish),span=Math.max(D1,FC_)-D0;
@@ -806,11 +822,11 @@ function finRefresh(){if(!FC||SEC()!=='fin')return;if(T3){fin3Build();paint3();i
 
 finLoad();
 // ---------- views & modes
-function view(v){CURV=v;setTimeout(kpis,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily','civil','clist','report','fin','flist','frep'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));if(v==='report')repInit();if(v==='frep'&&FC)finRep();
+function view(v){CURV=v;setTimeout(kpis,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['drawings','model','list','daily','civil','clist','report','fin','flist','frep','pqty'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));if(v==='report')repInit();if(v==='pqty')pqRender();if(v==='frep'&&FC)finRep();
  {const hv=SEC()==='home'?'home':(SEC()==='civil'&&v!=='civil'?'civil-':'')+v;if(location.hash!=='#'+hv)history.replaceState(null,'','#'+hv)}if(v==='model')init3();if(v==='drawings'&&cur)setTimeout(fit,0)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>view(b.dataset.v));
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('tyb-mode',mode)}catch(e){}refresh()});
-function refresh(){finRefresh();try{homeRefresh()}catch(e){console.warn(e)}if(G){clist();civg()}daily();legend();kpis();sheetList();drawOv();list();sums();paint3();if(sel&&$('#det').classList.contains('on'))select(sel)}
+function refresh(){if(typeof CURV!=='undefined'&&CURV==='pqty')setTimeout(pqRender,0);finRefresh();try{homeRefresh()}catch(e){console.warn(e)}if(G){clist();civg()}daily();legend();kpis();sheetList();drawOv();list();sums();paint3();if(sel&&$('#det').classList.contains('on'))select(sel)}
 // ---------- daily report
 let LASTNEW=null,UPLOGS=[];
 function actDates(){const c={};for(const s of Object.values(D.st))for(const f of['cast','dl','inst'])if(isD(s[f])){c[s[f]]=c[s[f]]||{cast:0,dl:0,inst:0};c[s[f]][f]++}return c}
@@ -1044,7 +1060,7 @@ $('#undoup').onclick=async()=>{let r;try{r=await sb('tyb_files?id=eq.backup&sele
 (async()=>{try{const[g,b]=await Promise.all([fetch('data/geo.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()),fetch('data/base.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json())]);G=g;D=normSt(b);}catch(e){$('#ld').textContent='Could not load data';return}
  try{const m=localStorage.getItem('tyb-mode');if(m){mode=m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m))}}catch(e){}
  try{UPLOGS=JSON.parse(localStorage.getItem('tyb-uplogs')||'[]')}catch(e){}
- refresh();openSheet(7);const h=location.hash.slice(1);view(['drawings','model','list','daily'].includes(h)?h:'drawings');if(!h||h==='home')section('home');if(h==='civil'||h.startsWith('civil-')){section('civil');const v=h.slice(6);if(['drawings','model','clist'].includes(v))view(v)}if(['fin','flist','frep'].includes(h)){section('fin');view(h)}
+ refresh();openSheet(7);const h=location.hash.slice(1);view(['drawings','model','list','daily','pqty'].includes(h)?h:'drawings');if(!h||h==='home')section('home');if(h==='civil'||h.startsWith('civil-')){section('civil');const v=h.slice(6);if(['drawings','model','clist'].includes(v))view(v)}if(['fin','flist','frep'].includes(h)){section('fin');view(h)}
  
  adminUI();
  try{const c=await sb('tyb_civil?id=eq.current&select=data');if(c&&c[0]&&c[0].data&&c[0].data.st){CIV=c[0].data;refresh()}}catch(e){console.warn('load civil',e)}
