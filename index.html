@@ -590,7 +590,7 @@ function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(i
   const h=rc.intersectObjects(meshes.filter(m=>m.visible),false)[0];const tip=$('#tip');
   if(h){const k=h.object.userData.k;if(click)select(k);else{tip.textContent=(G.els[k]?G.els[k].c:k)+' — '+SC[stOf(k)];tip.style.display='block';tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY+12+'px'}}else tip.style.display='none'}
  const rs=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()};const ro3=new ResizeObserver(rs);ro3.observe(box);
- (function loop(){requestAnimationFrame(loop);step();if(box.getClientRects().length)R.render(S,C)})();
+ (function loop(){requestAnimationFrame(loop);step();if(O.autoRotate&&!W.on)O.update();if(box.getClientRects().length)R.render(S,C)})();
  // ---- outside ground / asphalt from the boundary-wall layout spot levels
  const AS=new THREE.Group();if(G.spots&&G.bwrect){const[xT,xB,yR,yL]=G.bwrect,Wd=7,sp=G.spots;
   const hz=(x,y)=>{let a=0,b=0;for(const s of sp){const d=(s[0]-x)**2+(s[1]-y)**2+.05,w=1/(d*d);a+=w*s[2];b+=w}return a/b};
