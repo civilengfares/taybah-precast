@@ -792,11 +792,11 @@ function homeTL(){if(!SCH)return;const D0=new Date(SCH.start),D1=new Date(SCH.fi
  <div class="tl-bar"><i style="width:${X(now)}%"></i><div class="tl-now" style="left:${X(now)}%"><span>Today</span></div><div class="tl-fc" style="left:${X(SCH.finish)}%;background:#111;border-radius:0;width:3px;height:20px;top:-4px" title="Contract finish"></div><div class="tl-fc" style="left:${X(SCH.forecastFinish)}%" title="Forecast finish ${f(SCH.forecastFinish)}"></div></div>
  <div class="tl-ms">${ms}</div><div class="sub" style="margin-top:2px">◆ baseline milestone date → forecast · <span style="color:#c2410c">orange</span> = forecast later than baseline · ${esc(SCH.src)}</div></div>`}
 function homeRefresh(){if(SEC()!=='home'||!$('#hsec'))return;homeTL();const st=Object.values(D.st||{}),n=st.length||1,c=st.filter(x=>isD(x.cast)).length,d=st.filter(x=>isD(x.dl)).length,i=st.filter(x=>isD(x.inst)).length;
- const pc=(v,t)=>t?Math.round(v/t*1000)/10:0;let civ=null;if(G){const ks=Object.keys(G.els).filter(isCiv);if(ks.length)civ=ks.reduce((a,k)=>a+civLvl(k),0)/(ks.length*6)}
+ const pc=(v,t)=>t?Math.round(v/t*1000)/10:0;let civ=null,cT=0,cP=0;if(G){const ks=Object.keys(G.els).filter(isCiv);ks.forEach(k=>{const v=(G.els[k].q||{}).conc||0;cT+=v;if(civLvl(k)>=4)cP+=v});if(cT)civ=cP/cT}
  const fin=FC?fAgg(FC.items):null;
  const card=(s,ic,t,sub,p,cl)=>`<button data-go="${s}"><span class="ic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><span class="pc" style="color:${cl}">${p==null?'…':p+'%'}</span><span class="bar"><i style="width:${p||0}%;background:${cl}"></i></span></button>`;
  $('#hsec').innerHTML=card('precast','🏗','Precast',`Cast ${pc(c,n)}% · Delivered ${pc(d,n)}% · Installed ${pc(i,n)}% (${n} elements)`,pc(i,n),'#1e9e58')+
-  card('civil','🧱','Concrete Works','Foundations, basement, tunnels, duct banks, manholes',civ==null?null:Math.round(civ*1000)/10,'#2f6fd6')+
+  card('civil','🧱','Concrete Works',`Concrete poured ${Math.round(cP).toLocaleString()} of ${Math.round(cT).toLocaleString()} m³ (reinforced concrete)`,civ==null?null:Math.round(civ*1000)/10,'#2f6fd6')+
   card('fin','🎨','Finishing Works','Painting, epoxy, doors, tiles, roof waterproofing',fin==null?null:Math.round(fin*1000)/10,'#e9a100');
  $('#hsec').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>section(b.dataset.go));
  $('#hdate').textContent='Status as of '+lastReg()+' · drag to rotate, wheel to zoom';
