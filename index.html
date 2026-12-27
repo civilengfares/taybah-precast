@@ -568,8 +568,8 @@ function init3(){if(T3||!window.THREE||!THREE.OrbitControls){if(!T3)setTimeout(i
  for(const x of gx)S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,.01,-2),new THREE.Vector3(x,.01,24.5)]),lm));
  for(const z of gy)S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2,.01,z),new THREE.Vector3(40.6,.01,z)]),lm));
  const meshes=[];const geo=new THREE.BoxGeometry(1,1,1);
- for(const b of G.boxes){const[k,t0,x,y,z,sx,sy,sz]=b;const t=(t0==='wall'&&/W15/.test(k))?'iwall':t0;const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0xffffff,transparent:true}));
-  m.scale.set(Math.max(.05,sx-.03),Math.max(.05,sz-.02),Math.max(.05,sy-.03));m.position.set(x,z,y);m.userData={k,t,bot:z-sz/2,top:z+sz/2};
+ for(const b of G.boxes){const[k,t0,x,y,z,sx,sy,sz,ang]=b;const t=(t0==='wall'&&/W15/.test(k))?'iwall':t0;const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0xffffff,transparent:true}));
+  m.scale.set(Math.max(.05,sx-.03),Math.max(.05,sz-.02),Math.max(.05,sy-.03));m.position.set(x,z,y);if(ang)m.rotation.y=-ang*Math.PI/180;m.userData={k,t,bot:z-sz/2,top:z+sz/2};
   const ed=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x333333,transparent:true,opacity:.35}));m.add(ed);S.add(m);meshes.push(m)}
  for(const w of (G.sloped||[])){const[k,t,x0,x1,y0,y1,ax,zb0,zb1,zt0,zt1]=w;const bg=new THREE.BoxGeometry(1,1,1),P=bg.attributes.position;
   for(let i=0;i<P.count;i++){const vx=P.getX(i)+.5,vy=P.getY(i),vz=P.getZ(i)+.5,tt=ax==='x'?vx:vz;P.setXYZ(i,x0+vx*(x1-x0),vy<0?zb0+(zb1-zb0)*tt:zt0+(zt1-zt0)*tt,y0+vz*(y1-y0))}
