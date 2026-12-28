@@ -208,14 +208,14 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
 .rp-bt{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;padding:4px 14px 14px;font-size:12px}.rp-bt>div{display:grid;grid-template-columns:110px 1fr 110px;gap:8px;align-items:center}.rp-bt .rp-bar{margin:0}.rp-bt em{font-style:normal;color:#333;text-align:right}
 .rp-f{margin-top:16px;font-size:11px;color:#666;display:flex;justify-content:space-between;border-top:1px solid #ddd;padding-top:6px}
 .pb{break-before:page;page-break-before:always}
-@page{size:A4 portrait;margin:10mm}@media print{.rp{border:none;padding:0}}</style>
+@page{size:A4 portrait;margin:10mm}@media print{.rp{border:none;padding:0}}.tgrp{display:none;align-self:center;font-size:12px;color:var(--mut,#777);margin-inline-start:10px}body[data-sec=fin] .tgrp{display:inline}</style>
 </head>
 <body>
 <header>
   <div>
     <h1>Taybah 115/13.8 kV Substation — Site Tracker</h1>
     <div class="sub hdr-pc">KPC-653 · Drawings EA-1119524 IFC (29-09-2026 · TR-0083) · <span id="rdate">…</span> · <span id="srcname"></span></div>
-    <div class="sub hdr-fin">Finishing works · Arch. EA-1119524 Rev 00 IFC · Finishing schedule EA-1119525 SH4 · ALITCO HM doors rev 2</div>
+    <div class="sub hdr-fin">Architecture &amp; finishing works · Arch. EA-1119524 Rev 00 IFC · Finishing schedule EA-1119525 SH4 · ALITCO HM doors rev 2</div>
   </div>
   <div class="kpis" id="kpis"></div><div id="kpif" class="sub" style="font-size:12px;text-align:right;margin-top:-2px"></div>
 </header>
@@ -224,9 +224,11 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
   <button class="sbtn" data-s="home" aria-selected="false">🏠 Home</button>
   <button class="sbtn" data-s="precast" aria-selected="true">🏗 Precast</button>
   <button class="sbtn" data-s="civil" aria-selected="false">🧱 Concrete Works</button>
-  <button class="sbtn" data-s="fin" aria-selected="false">🎨 Finishing Works</button>
+  <button class="sbtn" data-s="fin" aria-selected="false">🏛 Architecture</button>
 </div>
   <button class="tab" role="tab" data-v="civil" data-sec="civil" aria-selected="false">Overview</button>
+  <button class="tab" role="tab" data-v="drawings" data-sec="fin" aria-selected="false">Drawings</button>
+  <span class="tgrp" data-sec="fin">Finishing works:</span>
   <button class="tab" role="tab" data-v="fin" data-sec="fin" aria-selected="false">Overview & Plans</button>
   <button class="tab" role="tab" data-v="model" data-sec="fin" aria-selected="false">3D Model</button>
   <button class="tab" role="tab" data-v="flist" data-sec="fin" aria-selected="false">Register</button>
@@ -472,7 +474,7 @@ function kpis(){if(SEC()==='fin')return finKpis();if(SEC()==='civil'){const ks=O
  $('#rdate').innerHTML='Report of <bdi dir="ltr">'+esc(D.date)+'</bdi>';$('#srcname').textContent=D.src||''}
 // ---------- sheets
 function sheetStats(p){let t=0,d=0;for(const[k,e]of Object.entries(G.els))if(e.m.some(m=>m.p===p)){t++;if(isCiv(k)){if(civLvl(k)>=4)d++;continue}const c=col(k);if(mode==='day'?c!=='none':c==='in')d++}return[t,d]}
-function sheetList(){$('#sheets').innerHTML=G.sheets.filter(s=>(s.pkg||'precast')===SEC()).map(s=>{const[t,d]=sheetStats(s.p);return `<button class="sh" data-p="${s.p}" aria-current="${cur&&cur.p===s.p}">${esc(s.name)}<small>${d} / ${t} ${SEC()==='civil'?'poured':mode==='prod'?'cast':mode==='day'?'with activity that day':'installed'}</small><span class="bar"><em style="width:${t?d/t*100:0}%;background:var(--in)"></em></span></button>`}).join('')}
+function sheetList(){$('#sheets').innerHTML=G.sheets.filter(s=>(s.pkg||'precast')===SEC()).map(s=>{if(SEC()==='fin')return `<button class="sh" data-p="${s.p}" aria-current="${cur&&cur.p===s.p}">${esc(s.name)}</button>`;const[t,d]=sheetStats(s.p);return `<button class="sh" data-p="${s.p}" aria-current="${cur&&cur.p===s.p}">${esc(s.name)}<small>${d} / ${t} ${SEC()==='civil'?'poured':mode==='prod'?'cast':mode==='day'?'with activity that day':'installed'}</small><span class="bar"><em style="width:${t?d/t*100:0}%;background:var(--in)"></em></span></button>`}).join('')}
 let Z={s:1,x:0,y:0};
 function apply(){$('#paper').style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`}
 function fit(){if(!cur)return;const st=$('#stage');const s=Math.min(st.clientWidth/cur.w,st.clientHeight/cur.h);Z={s,x:(st.clientWidth-cur.w*s)/2,y:(st.clientHeight-cur.h*s)/2};apply()}
@@ -642,7 +644,7 @@ function paint3(){if(!T3)return;if(SEC()==='home'){homeRefresh();return}if(T3.F)
 const CIVIL=[['Boundary wall foundation','C-035 · grade beam / retaining wall'],['Power transformer foundations','C-027 · incl. steel gratings'],['Firewall foundations','C-034 · EA-1119459'],['GIB foundation','C-036'],['Auxiliary transformer foundation','C-032'],['Transformer cable tunnels','2050 mm tunnels · EA-1119459'],['Lighting poles & lightning mast foundations','C-047'],['Walkway around the building','C-015 · steps, ramps, sidewalk'],['Water tank foundation','C-037'],['Manholes, duct banks & trenches','C-044'],['Septic tank & soak pit','C-039'],['Roof HVAC (PACU) & duct pads','C-045'],['Main building substructure (raft, basement walls, GF slab)','C-023 IFC'],['Direct-buried duct banks (PVC sleeves)','C-044 · HV / MV / LV / aux. sleeves'],['Concrete air ducts (HVAC fans FAN-01…06)','C-023 · 150 mm RC duct + shaft']];
 function civg(){const cnt=g=>{if(!G)return'';const a=Object.keys(G.els).filter(isCiv).filter(k=>CGRP(k)===g);return `${a.filter(k=>civLvl(k)>=4).length} / ${a.length} poured`};const ACT={0:['bwf',41,'EA-1119454 Rev B'],1:['tr',45,'EA-1119450 IFC'],2:['fwf',49,'EA-1119459 Rev D'],3:['gib',50,'EA-1119451 Rev B'],4:['aux',53,'EA-1119448 Rev B'],6:['lm',56,'EA-1119453 Rev B'],7:['sw',59,'EA-1119446 Rev C'],8:['wt',61,'EA-1119456 Rev B'],9:['mh',66,'EA-1119455 Rev C'],10:['sep',62,'EA-1119447 Rev B'],11:['pacu',64,'EA-1119460 Rev B'],12:['sub',68,'EA-1119452 IFC'],13:['db',66,'EA-1119455 Rev C'],14:['ad',68,'EA-1119452 IFC']};
  $('#civg').innerHTML=CIVIL.map((c,i)=>ACT[i]?`<div class="card act" data-op="${ACT[i][1]}"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])} · ${ACT[i][2]}</small><br><span class="st">Active — ${cnt(ACT[i][0])}</span></div>`:i===5?`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Included in item 2</span></div>`:i===0?`<div class="card act" id="civ1"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])} · EA-1119454 Rev B</small><br><span class="st">Active — ${G?Object.keys(G.els).filter(isCiv).filter(k=>civLvl(k)>=4).length:0} / ${G?Object.keys(G.els).filter(isCiv).length:0} poured</span></div>`:`<div class="card"><b>${i+1}. ${esc(c[0])}</b><small>${esc(c[1])}</small><br><span class="st">Planned</span></div>`).join('');$('#civg').querySelectorAll('[data-op]').forEach(a=>a.onclick=()=>{view('drawings');openSheet(+a.dataset.op)})}civg();
-function section(s){document.body.dataset.sec=s;document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));$('#det').classList.remove('on');sel=null;const f=G&&G.sheets.find(x=>(x.pkg||'precast')===s);if(f)openSheet(f.p);view(s==='civil'?'civil':s==='fin'?'fin':s==='home'?'model':'drawings');if(T3&&T3.O){T3.O.autoRotate=s==='home';if(s==='home')setTimeout(homeCam,50);else{T3.C.clearViewOffset();T3.C.updateProjectionMatrix()}}refresh()}
+function section(s){document.body.dataset.sec=s;document.querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));$('#det').classList.remove('on');sel=null;const f=G&&G.sheets.find(x=>(x.pkg||'precast')===s);if(f)openSheet(f.p);view(s==='civil'?'civil':s==='fin'?'drawings':s==='home'?'model':'drawings');if(T3&&T3.O){T3.O.autoRotate=s==='home';if(s==='home')setTimeout(homeCam,50);else{T3.C.clearViewOffset();T3.C.updateProjectionMatrix()}}refresh()}
 document.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>section(b.dataset.s));
 {const set=m=>{$('#m3ctl').classList.toggle('min',m);$('#m3tog').setAttribute('aria-expanded',String(!m));try{localStorage.setItem('tyb-m3min',m?'1':'')}catch(e){}};
  try{if(localStorage.getItem('tyb-m3min'))set(true)}catch(e){}
@@ -814,7 +816,7 @@ function homeRefresh(){if(SEC()!=='home'||!$('#hsec'))return;homeTL();const st=O
  const card=(s,ic,t,sub,p,cl)=>`<button data-go="${s}"><span class="ic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><span class="pc" style="color:${cl}">${p==null?'…':p+'%'}</span><span class="bar"><i style="width:${p||0}%;background:${cl}"></i></span></button>`;
  $('#hsec').innerHTML=card('precast','🏗','Precast',`Cast ${pc(c,n)}% · Delivered ${pc(d,n)}% · Installed ${pc(i,n)}% (${n} elements)`,pc(i,n),'#1e9e58')+
   card('civil','🧱','Concrete Works',`Concrete poured ${Math.round(cP).toLocaleString()} of ${Math.round(cT).toLocaleString()} m³ (reinforced concrete)`,civ==null?null:Math.round(civ*1000)/10,'#2f6fd6')+
-  card('fin','🎨','Finishing Works','Painting, epoxy, doors, tiles, roof waterproofing',fin==null?null:Math.round(fin*1000)/10,'#e9a100');
+  card('fin','🏛','Architecture — Finishing Works','Painting, epoxy, doors, tiles, roof waterproofing · arch. drawings',fin==null?null:Math.round(fin*1000)/10,'#e9a100');
  $('#hsec').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>section(b.dataset.go));
  $('#hdate').textContent='Status as of '+lastReg()+' · drag to rotate, wheel to zoom';
  if(T3){const ext=FC&&FC.precast_ext?FC.precast_ext[0]:'#d5c1a1';if(T3.F)T3.F.visible=false;if(T3.AS)T3.AS.visible=false;
