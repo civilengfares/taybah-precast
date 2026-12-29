@@ -207,7 +207,7 @@ html,body{height:100dvh}main{min-height:0;overflow:hidden}
 .rp-s img{display:block;width:100%;height:auto;background:#f7f7f5}.rp-sf{display:flex;align-items:center;gap:16px;padding:10px 14px}.rp-sf b{font-size:34px;color:var(--c);min-width:110px}.rp-sf .w{flex:1}.rp-lg{font-size:12px;color:#444;margin-top:4px}.rp-lg i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin:0 4px 0 10px}
 .rp-bt{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;padding:4px 14px 14px;font-size:12px}.rp-bt>div{display:grid;grid-template-columns:110px 1fr 110px;gap:8px;align-items:center}.rp-bt .rp-bar{margin:0}.rp-bt em{font-style:normal;color:#333;text-align:right}
 .rp-f{margin-top:16px;font-size:11px;color:#666;display:flex;justify-content:space-between;border-top:1px solid #ddd;padding-top:6px}
-.pb{break-before:page;page-break-before:always}
+.rp-v figure{margin:0;position:relative}.rp-v figure+figure{border-top:1px solid #e2e2e2}.rp-v figcaption{position:absolute;left:8px;top:6px;font-size:11px;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:3px;color:#333}.rp-d h3{font-size:14px;color:#1f3a5f;margin:18px 0 4px;border-bottom:1px solid #ddd;padding-bottom:3px}.rp-d .rp-k>div>b{font-size:26px}.rp-codes{font-size:11px;color:#333;line-height:1.45;margin-top:6px}.rp-codes>div{margin-bottom:3px}.pb{break-before:page;page-break-before:always}
 @page{size:A4 portrait;margin:10mm}@media print{.rp{border:none;padding:0}}.tgrp{display:none;align-self:center;font-size:12px;color:var(--mut,#777);margin-inline-start:10px}body[data-sec=fin] .tgrp{display:inline}</style>
 </head>
 <body>
@@ -861,14 +861,14 @@ function aggFor(S){const row=n=>(D.summ||[]).find(r=>r.n===n&&r.tot),add=(a,b)=>
  const cats=[[['col'],'Columns'],[['beam'],'Beams'],[['dt'],'Double Tees'],[['stair'],'Staircase'],[['hcs'],'HCS'],[['fw'],'FIREWALL'],[['wall','iwall','sw'],'Walls']];
  for(const bt of['bw','bcol'])if(left.has(bt)){const ks=Object.keys(G.els).filter(k=>G.els[k].t===bt),v=cnt(ks.map(k=>D.st[k]||{}));acc=add(acc,v);left.delete(bt)}
  if(left.size)acc=add(acc,cnt(Object.entries(D.st).filter(([k])=>left.has(kt(k))).map(e=>e[1])));return acc}
-function repShot(S,stage){init3();if(!T3)return null;const{R,C,O,meshes}=T3,F=stage==='cast'?'cast':stage==='dl'?'dl':'inst',ON=HEX[stage==='cast'?'ca':stage==='dl'?'dl':'in'];
+function repShot(S,stage,DV){init3();if(!T3)return null;const{R,C,O,meshes}=T3,F=stage==='cast'?'cast':stage==='dl'?'dl':'inst',ON=HEX[stage==='cast'?'ca':stage==='dl'?'dl':'in'];
  const bb=new THREE.Box3();let any=false;
  for(const m of meshes){const u=m.userData,k=u.k;if(isCiv(k)){m.visible=false;continue}const ok=S.has(u.t);m.visible=ok;if(!ok)continue;any=true;bb.expandByObject(m);
   const st=D.st[k]||{},done=isD(st[F]);m.material.color.set(done?ON:'#c9ccd1');m.material.opacity=done?.95:.32;m.children[0].material.color.set(done?0x222222:0x777777);m.children[0].material.opacity=done?.55:.25}
  if(T3.AS)T3.AS.visible=false;if(!any){paint3();return null}
- const ctr=bb.getCenter(new THREE.Vector3()),rad=bb.getSize(new THREE.Vector3()).length()/2,W=1600,H=1100;
+ const ctr=bb.getCenter(new THREE.Vector3()),rad=bb.getSize(new THREE.Vector3()).length()/2,W=1600,H=820;
  const p0=C.position.clone(),t0=O.target.clone(),a0=C.aspect,sz=R.getSize(new THREE.Vector2()),pr=R.getPixelRatio();
- const dir=new THREE.Vector3(-36.3,29,30.7).normalize();C.aspect=W/H;C.updateProjectionMatrix();
+ const dir=new THREE.Vector3(...(DV||[-36.3,29,30.7])).normalize();C.aspect=W/H;C.updateProjectionMatrix();
  const d=rad/Math.sin(THREE.MathUtils.degToRad(C.fov/2))*(C.aspect<1?1/C.aspect:1)*0.82;C.position.copy(ctr).addScaledVector(dir,d);C.lookAt(ctr);
  R.setPixelRatio(1);R.setSize(W,H,false);R.setClearColor(0xffffff,1);R.render(T3.S,C);const url=R.domElement.toDataURL('image/jpeg',.9);
  R.setClearColor(0x000000,0);R.setPixelRatio(pr);R.setSize(sz.x,sz.y,false);C.aspect=a0;C.position.copy(p0);O.target.copy(t0);C.updateProjectionMatrix();O.update();paint3();return url}
@@ -883,8 +883,8 @@ function repGen(){const S=new Set([...document.querySelectorAll('[data-rt]:check
  const rows=types.map(t=>{const a=aggFor(new Set([t]));return `<tr><td>${esc(KLAB[t]||TN[t]||t)}</td><td>${a.tot}</td><td>${a.cast}</td><td>${pc(a.cast,a.tot)}%</td><td>${a.dl}</td><td>${pc(a.dl,a.tot)}%</td><td>${a.inst}</td><td>${pc(a.inst,a.tot)}%</td></tr>`}).join('');
  const ST=[['cast','Production (cast)','var(--ca)',HEX.ca,'Cast'],['dl','Delivery to site','var(--dl)',HEX.dl,'Delivered'],['inst','Installation','var(--in)',HEX.in,'Installed']];
  const kcard=([f,n,,hx])=>{const v=A[f];return `<div style="--c:${hx}"><span>${n}</span><b>${pc(v,A.tot)}%</b><span>${v} of ${A.tot} elements</span><div class="rp-bar"><i style="width:${pc(v,A.tot)}%"></i></div></div>`};
- const shots=ST.map(([f])=>repShot(S,f));
- const sec=([f,n,,hx,lab],i)=>`<section class="rp-s ${i?'pb':''}" style="--c:${hx}"><h2><span>${i+1}. ${n}</span><span>${pc(A[f],A.tot)}%</span></h2>${shots[i]?`<img src="${shots[i]}" alt="3D view — ${n}">`:'<p style="padding:20px">No 3D geometry for the selected elements.</p>'}
+ const shots=ST.map(([f])=>[repShot(S,f,[-36.3,29,30.7]),repShot(S,f,[36.3,29,-30.7])]);
+ const sec=([f,n,,hx,lab],i)=>`<section class="rp-s ${i?'pb':''}" style="--c:${hx}"><h2><span>${i+1}. ${n}</span><span>${pc(A[f],A.tot)}%</span></h2>${shots[i][0]?`<div class="rp-v"><figure><img src="${shots[i][0]}"><figcaption>View A — from north-west looking south-east</figcaption></figure><figure><img src="${shots[i][1]}"><figcaption>View B — from south-east looking north-west</figcaption></figure></div>`:'<p style="padding:20px">No 3D geometry for the selected elements.</p>'}
   <div class="rp-sf"><b>${pc(A[f],A.tot)}%</b><div class="w"><div><b style="font-size:15px;color:#111;min-width:0">${A[f]}</b> of ${A.tot} elements ${lab.toLowerCase()} · remaining ${A.tot-A[f]}</div><div class="rp-bar" style="height:12px"><i style="width:${pc(A[f],A.tot)}%"></i></div>
   <div class="rp-lg"><i style="background:${hx}"></i>${lab}<i style="background:#c9ccd1"></i>Not yet</div></div></div>
   <div class="rp-bt">${types.map(t=>{const a=TA[t];return `<div><span>${esc(KLAB[t]||TN[t]||t)}</span><div class="rp-bar"><i style="width:${pc(a[f],a.tot)}%"></i></div><em>${a[f]} / ${a.tot} · ${pc(a[f],a.tot)}%</em></div>`}).join('')}</div></section>`;
@@ -895,6 +895,18 @@ function repGen(){const S=new Set([...document.querySelectorAll('[data-rt]:check
   <div class="rp-k">${ST.map(kcard).join('')}</div>
   <table><thead><tr><th>Element</th><th>Total</th><th>Cast</th><th>%</th><th>Delivered</th><th>%</th><th>Installed</th><th>%</th></tr></thead><tbody>${rows}</tbody>
   <tfoot><tr><td>Total</td><td>${A.tot}</td><td>${A.cast}</td><td>${pc(A.cast,A.tot)}%</td><td>${A.dl}</td><td>${pc(A.dl,A.tot)}%</td><td>${A.inst}</td><td>${pc(A.inst,A.tot)}%</td></tr></tfoot></table>
+  ${(()=>{const day=lastReg(),tt=k=>{const a=kt(k);return S.has(a)?a:typeOf(k)},inS=k=>S.has(tt(k)),L0=dayLists(day),L={cast:L0.cast.filter(inS),dl:L0.dl.filter(inS),inst:L0.inst.filter(inS)};
+   const dstr=new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
+   const tys=types.filter(t=>['cast','dl','inst'].some(f=>L[f].some(k=>tt(k)===t)));const n=(f,t)=>L[f].filter(k=>tt(k)===t).length;
+   const code=k=>(D.st[k]||{}).code||k;
+   const A2=actDates(),ds=Object.keys(A2).filter(d=>d<=day).sort().slice(-5).reverse();
+   const cntD=(d,f)=>Object.entries(D.st).filter(([k,x])=>x[f]===d&&inS(k)).length;
+   return `<div class="rp-d"><h3>Daily activity — ${esc(dstr)}</h3>
+   <div class="rp-k">${ST.map(([f,nm,,hx,lab])=>`<div style="--c:${hx}"><span>${lab} on ${day}</span><b>${L[f].length}</b><span>elements</span></div>`).join('')}</div>
+   ${tys.length?`<table><thead><tr><th>Element</th><th>Cast</th><th>Delivered</th><th>Installed</th></tr></thead><tbody>${tys.map(t=>`<tr><td>${esc(KLAB[t]||TN[t]||t)}</td><td>${n('cast',t)||'—'}</td><td>${n('dl',t)||'—'}</td><td>${n('inst',t)||'—'}</td></tr>`).join('')}</tbody>
+   <tfoot><tr><td>Total</td><td>${L.cast.length}</td><td>${L.dl.length}</td><td>${L.inst.length}</td></tr></tfoot></table>
+   <div class="rp-codes">${ST.map(([f,,,hx,lab])=>L[f].length?`<div><b style="color:${hx}">${lab} (${L[f].length}):</b> ${L[f].map(code).sort().map(esc).join(', ')}</div>`:'').join('')}</div>`:'<p style="font-size:12.5px;color:#555">No activity recorded on this day for the selected elements.</p>'}
+   <h3>Last ${ds.length} activity days</h3><table><thead><tr><th>Date</th><th>Cast</th><th>Delivered</th><th>Installed</th></tr></thead><tbody>${ds.map(d=>`<tr><td>${d}</td><td>${cntD(d,'cast')||'—'}</td><td>${cntD(d,'dl')||'—'}</td><td>${cntD(d,'inst')||'—'}</td></tr>`).join('')}</tbody></table></div>`})()}
   ${ST.map(sec).join('')}
   <div class="rp-f"><span>All figures are counted element by element from the tracker (Excel dates + manual site entries).</span><span>Taybah SS — Site Tracker</span></div></div>`;
  $('#repprint').disabled=false;$('#repmsg').textContent='Report ready.'}
